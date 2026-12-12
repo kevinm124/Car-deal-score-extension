@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DealScore – Car Deal Analyzer for avto.net",
   "short_name": "DealScore",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Scores avto.net car listings: market price estimate, known model problems, inspection checklist, negotiation plan and running costs.",
   "icons": {
     "16": "icons/icon16.png",
