@@ -25,7 +25,7 @@
     if (!state.car.price && !state.car.make) return;   // not a listing we understand
 
     // Learn from the listing itself, then track price on saved cars.
-    if (state.settings.learnPrices) await CDS.store.learn([state.car]);
+    if (state.settings.learnPrices && CDS.parser.health([state.car]).ok) await CDS.store.learn([state.car]);
     const tracked = await CDS.store.trackPrice(state.car.id, state.car.price);
     state.saved = !!tracked;
     if (tracked?.item) {
