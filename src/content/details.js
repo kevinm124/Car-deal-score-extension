@@ -180,6 +180,8 @@
 
   function banners() {
     const out = [];
+    const health = CDS.parser.health([state.car]);
+    if (!health.ok) out.push(`<div class="banner amber">⚠ <div>Couldn't read <b>${esc(health.missing.join(', '))}</b> from this page. avto.net has probably changed its layout, so this score is less reliable until DealScore is updated.</div></div>`);
     const reds = state.result.flags.filter(f => f.kind === 'red');
     if (reds.length) out.push(`<div class="banner red">⚠ <div>${reds.map(f => `${esc(f.text)}${f.quote ? `<span class="quote">„${esc(f.quote)}“</span>` : ''}`).join('<br>')}${state.result.capped ? `<br><small>Score capped at ${state.result.capped}.</small>` : ''}</div></div>`);
     if (state.priceChange) {

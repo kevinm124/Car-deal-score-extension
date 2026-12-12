@@ -122,6 +122,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .banner.red { background: color-mix(in srgb, var(--risky) 15%, transparent); color: color-mix(in srgb, var(--risky) 80%, var(--text)); }
 .banner.green { background: color-mix(in srgb, var(--great) 14%, transparent); color: color-mix(in srgb, var(--great) 75%, var(--text)); }
+.banner.amber { background: color-mix(in srgb, var(--caution) 15%, transparent); color: color-mix(in srgb, var(--caution) 75%, var(--text)); }
 .banner.blue { background: color-mix(in srgb, var(--accent) 14%, transparent); color: color-mix(in srgb, var(--accent) 70%, var(--text)); }
 
 /* ---------- price band ---------- */

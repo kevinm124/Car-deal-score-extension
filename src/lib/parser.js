@@ -231,5 +231,25 @@ CDS.parser = (() => {
     };
   }
 
-  return { parseDetails, parseResultRow, fuelOf, gearboxOf, yearMonth };
+  // Did the parser actually find the basics? When avto.net changes its markup the parser
+  // doesn't fail, it just returns nulls – so check what came back and say so in the UI.
+  const BASICS = [
+    ['price', c => c.price],
+    ['year', c => c.year],
+    ['km', c => c.mileage !== null && c.mileage !== undefined || c.condition === 'new'],
+    ['fuel', c => c.fuel],
+    ['engine', c => c.ccm || c.powerKw]
+  ];
+  // cars: one listing page ([car]) or every row of a results page.
+  function health(cars) {
+    const list = cars.filter(Boolean);
+    if (!list.length) return { ok: true, missing: [] };
+    const single = list.length === 1;
+    // A seller can leave one field out; on a results page, look for fields missing on most rows.
+    const missing = BASICS.filter(([, has]) => list.filter(c => !has(c)).length / list.length >= (single ? 1 : 0.5)).map(([name]) => name);
+    const ok = single ? missing.length < 2 : list.length < 4 || !missing.length;
+    return { ok, missing };
+  }
+
+  return { parseDetails, parseResultRow, fuelOf, gearboxOf, yearMonth, health };
 })();

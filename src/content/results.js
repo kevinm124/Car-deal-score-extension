@@ -3,7 +3,7 @@
 (() => {
   const { esc, eur, pct } = CDS.util;
   const ROW = '.GO-Results-Row';
-  let settings, saved = {}, scored = [], bar;
+  let settings, saved = {}, scored = [], parsed = [], bar;
 
   async function init() {
     settings = await CDS.store.settings();
@@ -19,7 +19,9 @@
     if (!rows.length) return;
     rows.forEach(r => { r.dataset.cdsDone = '1'; });
     const cars = rows.map(r => ({ row: r, car: CDS.parser.parseResultRow(r) })).filter(x => x.car && x.car.id);
-    if (settings.learnPrices) await CDS.store.learn(cars.map(x => x.car));
+    parsed.push(...cars.map(x => x.car));
+    // Don't teach the price model from rows the parser could only half read.
+    if (settings.learnPrices && CDS.parser.health(parsed).ok) await CDS.store.learn(cars.map(x => x.car));
     saved = await CDS.store.watchlist();
 
     const compsCache = {};
@@ -63,18 +65,26 @@
   }
 
   function toolbar() {
-    if (!scored.length) return;
+    const health = CDS.parser.health(parsed);
+    // With no prices nothing gets scored – still show the bar so the warning is visible.
+    if (!scored.length && health.ok) return;
     if (!bar) {
       bar = document.createElement('div');
       bar.className = 'cds-bar';
       document.body.appendChild(bar);
       bar.addEventListener('click', onBarClick);
     }
+    const warning = health.ok ? '' : `<span class="cds-health" title="DealScore couldn't read ${esc(health.missing.join(', '))} on most listings here. avto.net has probably changed its page, so scores are less reliable until DealScore is updated.">⚠ Page changed – missing ${esc(health.missing.join(', '))}</span>`;
+    if (!scored.length) {
+      bar.innerHTML = `<span class="cds-logo">D</span>${warning}<button data-cds="close" title="Hide toolbar">×</button>`;
+      return;
+    }
     const scores = scored.map(s => s.result.score);
     const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
     const best = scored.reduce((a, b) => (b.result.score > a.result.score ? b : a));
     bar.innerHTML = `
       <span class="cds-logo">D</span>
+      ${warning}
       <span><b>${scored.length}</b> scored · avg <b>${avg}</b></span>
       <button data-cds="best" title="${esc(best.car.title)}">Best: ${best.result.score}</button>
       <button data-cds="sort">Sort by score</button>
