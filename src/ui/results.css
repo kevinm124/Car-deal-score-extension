@@ -51,6 +51,7 @@
   box-shadow: 0 16px 40px rgba(0, 0, 0, .4);
 }
 .cds-bar b { color: #fff; }
+.cds-bar > * { white-space: nowrap; flex: none; }
 .cds-logo { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(135deg, #6c8cff, #9b6cff); }
 .cds-bar button {
   border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer;

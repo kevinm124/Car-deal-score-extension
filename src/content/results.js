@@ -74,7 +74,7 @@
       document.body.appendChild(bar);
       bar.addEventListener('click', onBarClick);
     }
-    const warning = health.ok ? '' : `<span class="cds-health" title="DealScore couldn't read ${esc(health.missing.join(', '))} on most listings here. avto.net has probably changed its page, so scores are less reliable until DealScore is updated.">⚠ Page changed – missing ${esc(health.missing.join(', '))}</span>`;
+    const warning = health.ok ? '' : `<span class="cds-health" title="DealScore couldn't read ${esc(health.missing.join(', '))} on most listings here. avto.net has probably changed its page, so scores are less reliable until DealScore is updated.">⚠ Page changed</span>`;
     if (!scored.length) {
       bar.innerHTML = `<span class="cds-logo">D</span>${warning}<button data-cds="close" title="Hide toolbar">×</button>`;
       return;
