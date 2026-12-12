@@ -186,9 +186,12 @@ CDS.parser = (() => {
 
     const fields = {};
     // Promoted "TOP PONUDBA" rows use GO-Results-Top-* classes instead of GO-Results-*.
+    // Since Dec 2026 each row is icon | label | value (GO-Results-IconTable); before it was label | value.
     row.querySelectorAll('.GO-Results-Data tr, .GO-Results-Top-Data tr').forEach(tr => {
-      const tds = tr.querySelectorAll('td');
-      if (tds.length >= 2) fields[norm(tds[0].textContent)] = tds[1].textContent.replace(/\s+/g, ' ').trim();
+      const tds = [...tr.querySelectorAll('td')];
+      const label = tr.querySelector('td[class*="-Label"]') || (tds.length >= 2 ? tds[tds.length - 2] : null);
+      const value = tr.querySelector('td[class*="-Val"]') || (tds.length >= 2 ? tds[tds.length - 1] : null);
+      if (label && value) fields[norm(label.textContent)] = value.textContent.replace(/\s+/g, ' ').trim();
       else if (tds.length === 1 && /ccm|kW/.test(tds[0].textContent)) fields.MOTOR = tds[0].textContent.trim();
     });
 
@@ -200,7 +203,9 @@ CDS.parser = (() => {
     const prices = [priceOf('AkcijaCena'), priceOf('Regular')].filter(n => n && n >= 100);
     const sold = /prodano/i.test(priceBox?.textContent || '');
     const engine = engineOf(fields.MOTOR);
-    const reg = yearMonth(fields['1.REGISTRACIJA'] || fields.LETNIK);
+    // New cars show "Starost: NOVO" instead of a registration year and km.
+    const isNew = /novo/i.test(fields.STAROST || '');
+    const reg = yearMonth(fields['1.REGISTRACIJA'] || fields.LETNIK) || (isNew ? { year: new Date().getFullYear() } : null);
     const fuelRaw = fields.GORIVO || null;
     const gearRaw = fields.MENJALNIK || null;
 
@@ -214,8 +219,9 @@ CDS.parser = (() => {
       price: prices[0] || null,
       sold,
       year: reg?.year || null,
-      mileage: toInt(fields['PREVOZENIH'] || fields['PREVOZENI KM']),
+      mileage: toInt(fields['PREVOZENIH'] || fields['PREVOZENI KM']) ?? (isNew ? 0 : null),
       owners: null,
+      condition: isNew ? 'new' : 'used',
       fuelRaw,
       fuel: fuelOf(fuelRaw),
       gearbox: gearboxOf(gearRaw, title, head.make),

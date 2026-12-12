@@ -26,9 +26,15 @@ CDS.knownIssues = (() => {
     ea888pump: { id: 'vag-ea888g3', y: [2013, 2022], fuel: ['petrol'], ccm: [[1982, 1986], [1795, 1800]], eng: '2[.,]0 ?T[F]?SI|1[.,]8 ?T[F]?SI', sev: 2, cost: '€400–800',
       title: 'EA888 Gen 3 plastic water pump / thermostat housing leak', detail: 'The plastic pump housing cracks and leaks coolant.',
       check: 'Look for pink coolant crust around the pump (left of engine) and a dropping coolant level.' },
-    ea211pump: { id: 'vag-ea211', y: [2012, 2019], fuel: ['petrol'], eng: '1[.,][045] ?TSI', ccm: [[999, 1000], [1393, 1399], [1497, 1499]], sev: 1, cost: '€300–600',
-      title: '1.0/1.4/1.5 TSI (EA211) coolant pump & thermostat housing leaks', detail: 'Common coolant leak; 1.5 TSI built 2017–2019 can also hesitate ("kangaroo") when cold.',
+    ea211pump: { id: 'vag-ea211', y: [2012, 2023], fuel: ['petrol'], eng: '1[.,][0245] ?TSI', ccm: [[999, 1000], [1197, 1198], [1393, 1399], [1497, 1499]], sev: 1, cost: '€300–600',
+      title: '1.0/1.2/1.4/1.5 TSI (EA211) coolant pump & thermostat housing leaks', detail: 'Common coolant leak; 1.5 TSI built 2017–2019 can also hesitate ("kangaroo") when cold.',
       check: 'Check coolant level and for leaks; on 1.5 TSI test pull-away from cold.' },
+    tdi19: { id: 'vag-pd19', y: [1996, 2010], fuel: ['diesel'], eng: '1[.,]9 ?TDI', ccm: [[1895, 1897]], sev: 2, cost: '€500–2,000',
+      title: '1.9 TDI injectors, camshaft wear & dual-mass flywheel', detail: 'A durable engine, but at high mileage the unit injectors and their seals leak, Pumpe-Düse camshaft lobes wear (especially on the wrong oil), turbo vanes stick and the dual-mass flywheel rattles.',
+      check: 'Hard starting, smoke or misfire = injectors. Idle rattle that stops with the clutch pressed = flywheel. Ask whether VW 505.01 oil was used.' },
+    t18: { id: 'vag-18t', y: [1996, 2006], fuel: ['petrol'], eng: '1[.,]8 ?t\\b|1[.,]8 ?turbo|1[.,]8 ?20v ?t', ccm: [[1780, 1782]], sev: 2, cost: '€300–1,500',
+      title: '1.8T (20V turbo) coil packs, oil sludge & timing belt', detail: 'Ignition coils fail (misfires), the small oil pan sludges and starves the turbo, and the timing belt with water pump needs replacing on time.',
+      check: 'Misfire or flashing engine light; ask when belt and water pump were done; check for turbo smoke.' },
     pdTdi: { id: 'vag-pd20', y: [2003, 2009], fuel: ['diesel'], eng: '2[.,]0 ?TDI', ccm: [[1966, 1970]], sev: 3, cost: '€1,500–3,000',
       title: '2.0 TDI Pumpe-Düse (16V) cracked head / oil pump drive', detail: 'Some PD engines (BKD, BMM, BKP) crack the cylinder head; the hex shaft driving the oil pump can wear and starve the engine of oil.',
       check: 'Check coolant loss, white smoke and oil pressure warning; ask for repair invoices.' },
@@ -79,6 +85,9 @@ CDS.knownIssues = (() => {
     dci15: { id: 'rn-k9k', y: [2010, 2024], fuel: ['diesel'], eng: '1[.,]5 ?dci|blue ?dci ?(95|115)|1[.,]5 ?blue', ccm: [[1460, 1462]], sev: 2, cost: '€600–1,800',
       title: '1.5 dCi EGR, DPF and dual-mass flywheel', detail: 'Reliable if serviced, but EGR valves, DPF and the dual-mass flywheel are common wear items.',
       check: 'Rattle at idle that stops with the clutch pressed = flywheel. Check for EGR/DPF warnings.' },
+    dci16: { id: 'rn-r9m', y: [2011, 2020], fuel: ['diesel'], eng: '1[.,]6 ?dci|(energy ?)?dci ?1[36]0', ccm: [[1597, 1599]], sev: 1, cost: '€400–1,200',
+      title: '1.6 dCi (R9M) EGR valve & turbo actuator', detail: 'Generally robust, but the EGR valve and turbo actuator fail, causing limp mode; DPF needs regular long drives.',
+      check: 'Engine light, limp mode under load, DPF warnings. Ask for a long test drive on the motorway.' },
     edc: { id: 'rn-edc', y: [2012, 2024], gear: 'auto', hint: 'edc|dct|xtronic', sev: 2, cost: '€800–2,500',
       title: 'EDC dual-clutch gearbox judder/overheating', detail: 'The dry-clutch EDC can judder in traffic and overheat; clutch packs and actuators wear.',
       check: 'Test in stop-and-go traffic and on a hill start.' },
@@ -104,6 +113,9 @@ CDS.knownIssues = (() => {
     ecoboost16: { id: 'ford-16eb', y: [2010, 2016], fuel: ['petrol'], eng: '1[.,]6 ?eco ?boost|1[.,]6 ?scti', ccm: [[1595, 1597]], sev: 3, cost: '€1,500–4,000',
       title: '1.6 EcoBoost overheating (fire recall)', detail: 'Coolant loss could cause cylinder-head cracking and engine-bay fires; a recall installed a coolant sensor.',
       check: 'Verify the recall was performed; check for coolant loss.' },
+    ecoboost15: { id: 'ford-15eb', y: [2014, 2019], fuel: ['petrol'], eng: '1[.,]5 ?eco ?boost|1[.,]5 ?ecob', ccm: [[1496, 1499]], sev: 3, cost: '€1,500–4,500',
+      title: '1.5 EcoBoost coolant leaking into the cylinders', detail: 'A cylinder-head/block design flaw lets coolant into the combustion chamber, leading to misfires, white smoke and engine replacement (Ford service bulletins for Focus, Mondeo, Kuga).',
+      check: 'Coolant level dropping with no visible leak, white exhaust smoke or misfire on a cold start. Ask for coolant top-up history.' },
     powershift: { id: 'ford-dps6', y: [2010, 2018], gear: 'auto', hint: 'powershift|pshift|dct', ccm: [[990, 1700]], sev: 3, cost: '€1,000–2,500',
       title: 'PowerShift dry dual-clutch (DPS6) shudder & TCM failure', detail: 'Notorious shudder, slipping and control-module failures on Focus/Fiesta/C-Max.',
       check: 'Feel for shudder from standstill and hesitation 1st→2nd. Ask about clutch/TCM replacement.' },
@@ -474,14 +486,14 @@ CDS.knownIssues = (() => {
     'OPEL GRANDLAND': [PSA.puretech, PSA.bluehdi],
 
     'RENAULT CLIO': [RN.tce12, RN.dci15old, RN.dci15, RN.edc, RN.keycard],
-    'RENAULT MEGANE': [RN.tce12, RN.dci15old, RN.dci15, RN.edc, RN.keycard, RN.epb,
+    'RENAULT MEGANE': [RN.tce12, RN.dci15old, RN.dci15, RN.dci16, RN.edc, RN.keycard, RN.epb,
       { id: 'meg-19dci', y: [2002, 2012], fuel: ['diesel'], eng: '1[.,]9 ?dci', ccm: [[1868, 1871]], sev: 2, cost: '€800–2,000', title: '1.9 dCi turbo and dual-mass flywheel', detail: 'Turbo failures (oil starvation) and flywheel wear.', check: 'Blue smoke, turbo whistle, idle rattle.' }],
-    'RENAULT SCENIC': [RN.tce12, RN.dci15old, RN.dci15, RN.edc, RN.keycard, RN.epb],
+    'RENAULT SCENIC': [RN.tce12, RN.dci15old, RN.dci15, RN.dci16, RN.edc, RN.keycard, RN.epb],
     'RENAULT GRAND SCENIC': 'RENAULT SCENIC',
     'RENAULT GRAND': 'RENAULT SCENIC',
     'RENAULT CAPTUR': [RN.tce12, RN.dci15, RN.edc,
       { id: 'captur-09', y: [2013, 2019], fuel: ['petrol'], eng: '0[.,]9 ?tce|tce ?90', ccm: [[897, 900]], sev: 1, cost: '€300–800', title: '0.9 TCe ignition coils & turbo actuator', detail: 'Coil-pack and wastegate actuator faults; occasional oil consumption.', check: 'Misfire, low power.' }],
-    'RENAULT KADJAR': [RN.tce12, RN.dci15, RN.edc],
+    'RENAULT KADJAR': [RN.tce12, RN.dci15, RN.dci16, RN.edc],
     'RENAULT KANGOO': [RN.dci15old, RN.dci15, RN.rust],
     'RENAULT TRAFIC': [RN.dci15old,
       { id: 'trafic-dci', y: [2001, 2014], fuel: ['diesel'], eng: '2[.,][05] ?dci', sev: 2, cost: '€800–2,000', title: '2.0/2.5 dCi turbo & injectors', detail: 'Turbo failures and injector problems on the older Trafic.', check: 'Smoke, power loss, turbo whistle.' },
@@ -649,6 +661,7 @@ CDS.knownIssues = (() => {
     'MAZDA MAZDA2': 'MAZDA 2',
     'MAZDA MAZDA3': 'MAZDA 3',
     'MAZDA MAZDA6': 'MAZDA 6',
+    'MAZDA MAZDA5': 'MAZDA 5',
     'MAZDA 5': [PSA.hdi16, MAZ.rust],
     'SUZUKI SEDICI': 'SUZUKI SX4',
     'FIAT SEDICI': 'SUZUKI SX4',
@@ -669,9 +682,9 @@ CDS.knownIssues = (() => {
       { id: 'vag-v6tdi', y: [2004, 2016], fuel: ['diesel'], eng: '3[.,]0 ?tdi|v6 ?tdi', ccm: [[2966, 2970]], sev: 3, cost: '€2,500–5,000', title: '3.0 V6 TDI timing chains', detail: 'Chains at the gearbox end stretch; the engine has to come out to fix them.', check: 'Rattle at cold idle; chain invoices.' }],
     'FORD S-MAX': [FORD.ecoboost16, FORD.tdci20, PSA.dw10, FORD.powershift,
       { id: 'smax-tdci18', y: [2006, 2011], fuel: ['diesel'], eng: '1[.,]8 ?tdci', ccm: [[1752, 1754]], sev: 2, cost: '€600–1,500', title: '1.8 TDCi injectors and flywheel', detail: 'Injector and dual-mass flywheel failures on the 1.8 TDCi.', check: 'Rough running, idle rattle.' }],
-    'RENAULT LAGUNA': [RN.keycard, RN.dci19, RN.dci20, RN.dci15, RN.edc,
+    'RENAULT LAGUNA': [RN.keycard, RN.dci19, RN.dci20, RN.dci15, RN.dci16, RN.edc,
       { id: 'laguna2-elec', y: [2001, 2007], sev: 2, cost: '€200–800', title: 'Laguna II electrics and tyre-pressure sensors', detail: 'Key-card reader, UCH, sensor and ABS faults are common on the Laguna II.', check: 'Test all electrics; dashboard warnings.' }],
-    'RENAULT ESPACE': [RN.keycard, RN.epb, RN.dci19, RN.dci20,
+    'RENAULT ESPACE': [RN.keycard, RN.epb, RN.dci19, RN.dci20, RN.dci16,
       { id: 'espace4-elec', y: [2002, 2014], sev: 2, cost: '€200–1,000', title: 'Espace IV electrical faults', detail: 'Window regulators, sliding sunroof, sensors and dashboard faults.', check: 'Test every electric function.' }],
     'RENAULT KOLEOS': [RN.dci20, RN.cvt],
     'CITROEN XSARA': [PSA.rearAxle, PSA.hdi16, { ...PSA.dw10, y: [1999, 2006] }],
@@ -1446,7 +1459,9 @@ CDS.knownIssues = (() => {
     if (it.eng || it.ccm) {
       const engHit = it.eng ? new RegExp(it.eng, 'i').test(hay) : false;
       const ccmHit = it.ccm && car.ccm ? it.ccm.some(([a, b]) => car.ccm >= a && car.ccm <= b) : false;
-      if (it.ccm && car.ccm && !ccmHit) return null;
+      // Sellers often round the size ("2000 ccm" for a 1968 ccm 2.0 TDI): trust the name then.
+      const rounded = car.ccm % 100 === 0 && it.ccm && it.ccm.some(([a, b]) => car.ccm >= a - 40 && car.ccm <= b + 40);
+      if (it.ccm && car.ccm && !ccmHit && !(engHit && rounded)) return null;
       // Some engines share a displacement with others (S55 vs N55): the name must match too.
       if (it.engRequired && !engHit) return null;
       if (!engHit && !ccmHit) {

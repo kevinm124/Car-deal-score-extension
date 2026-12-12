@@ -256,3 +256,20 @@ test('AutoScout24 slugs try multi-word model names first', () => {
   assert.equal(slugs({ make: 'LAND ROVER', model: 'RANGE', variant: 'ROVER EVOQUE 2.0 TD4' })[0], 'land-rover/range-rover-evoque');
   assert.ok(!slugs({ make: 'RENAULT', model: 'CAPTUR', variant: 'TCE 90 TECHNO' }).includes('renault/captur-techno'));
 });
+
+test('rounded engine size still matches when the engine name is in the title', () => {
+  const ids = c => CDS.knownIssues.match(car(c)).items.map(i => i.id);
+  assert.ok(ids({ variant: 'VARIANT 2.0 TDI 4MOTION', title: 'Volkswagen Golf Variant 2.0 TDI 4Motion', year: 2015, ccm: 2000 }).includes('vag-ea189'));
+  assert.ok(!ids({ variant: '2.0 TDI', title: 'Golf 2.0 TDI', year: 2015, ccm: 2100 }).includes('vag-ea189'), 'only round numbers near the real size');
+  assert.ok(!ids({ make: 'OPEL', model: 'ASTRA', variant: '1.4 TURBO', title: 'Opel Astra 1.4 Turbo', fuel: 'petrol', year: 2016, ccm: 1399 }).includes('opel-a14net'),
+    'a precise but different size is a different engine');
+});
+
+test('engine families added in Dec 2026 match the cars they belong to', () => {
+  const ids = c => (CDS.knownIssues.match(car(c)) || { items: [] }).items.map(i => i.id);
+  assert.ok(ids({ variant: 'COMFORTLINE 1.9 TDI', title: 'Volkswagen Golf Comfortline 1.9 TDI', year: 2007, ccm: 1896 }).includes('vag-pd19'));
+  assert.ok(ids({ make: 'SKODA', model: 'FABIA', variant: 'COMBI 1.2 TSI', title: 'Škoda Fabia Combi 1.2 TSI', fuel: 'petrol', year: 2016, ccm: 1197 }).includes('vag-ea211'));
+  assert.ok(ids({ make: 'FORD', model: 'FOCUS', variant: 'KARAVAN 1.5 ECOBOOST', title: 'Ford Focus Karavan 1.5 EcoBoost', fuel: 'petrol', year: 2017, ccm: 1498 }).includes('ford-15eb'));
+  assert.ok(ids({ make: 'RENAULT', model: 'KADJAR', variant: 'DCI 130 ENERGY', title: 'Renault Kadjar dCi 130 Energy', year: 2015, ccm: 1598 }).includes('rn-r9m'));
+  assert.equal(CDS.knownIssues.match(car({ make: 'MAZDA', model: 'MAZDA5', variant: '1.8I', fuel: 'petrol', year: 2008, ccm: 1798 })).key, 'MAZDA MAZDA5');
+});
