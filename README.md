@@ -54,15 +54,43 @@ Taken on real avto.net listings (October 2026). Seller names, phone numbers, e-m
 |---|---|---|
 | ![Watchlist](Assets/screenshots/popup-saved.png) | ![Compare](Assets/screenshots/popup-compare.png) | ![Settings](Assets/screenshots/popup-settings.png) |
 
-## Install (developer mode)
+## Install and run
 
-1. Download or clone this repository.
-2. Open `chrome://extensions` (or `edge://extensions`).
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select the repository folder.
-5. Open any listing on avto.net, e.g. `https://www.avto.net/Ads/details.asp?id=...`.
+DealScore isn't on the Chrome Web Store yet, so you load it yourself. It works in Chrome, Edge, Brave and other Chromium browsers.
 
-After pulling a new version, click **Reload** (↻) on the extension's card in `chrome://extensions`. Otherwise the browser keeps running the old background worker.
+**1. Get the files**
+
+- On this page click **Code → Download ZIP** and unzip it somewhere you'll keep it, e.g. `Documents\DealScore`. Chrome runs the extension from that folder, so don't delete it afterwards.
+- Or clone it: `git clone https://github.com/kevinm124/Car-deal-score-extension.git`
+
+**2. Load it into the browser**
+
+1. Open `chrome://extensions` (Edge: `edge://extensions`).
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked**.
+4. Select the folder that contains `manifest.json`. After unzipping, that's usually the inner `Car-deal-score-extension-main` folder.
+5. DealScore appears in the list. Pin it with the puzzle-piece icon in the toolbar to keep it handy.
+
+**3. Use it**
+
+- Open any car listing on [avto.net](https://www.avto.net). The DealScore panel opens on the right with the score, market price, known issues, checklist and negotiation tips.
+- Search results get a score badge on every car, plus a toolbar at the bottom to sort by score.
+- Click the DealScore icon in the toolbar for your saved cars, the side-by-side comparison and settings. **Alt+Shift+D** shows or hides the panel.
+
+**Updating**
+
+Unpacked extensions don't update by themselves.
+
+1. Get the new files: download the ZIP again and replace the folder's contents, or run `git pull`.
+2. Click **↻ Reload** on DealScore's card in `chrome://extensions`. The card shows the version number.
+
+Keep the same folder: removing the extension and loading a new folder resets your saved cars and settings.
+
+**If it doesn't load**
+
+- **"Manifest file is missing"**: you picked the outer folder. Choose the one with `manifest.json` in it.
+- **"Cannot load extension with file or directory name _…"**: the folder has a `node_modules` folder from running the tests. Delete `node_modules` (`npm install` brings it back when you need it).
+- **Nothing shows on avto.net**: reload the avto.net tab after installing, and check that the switch in the popup is on.
 
 ## How scoring works
 
@@ -117,8 +145,11 @@ tests/                   unit tests + HTML fixtures mirroring avto.net markup
 ## Development
 
 ```bash
+npm install   # test-only dependency (linkedom); not part of the extension
 npm test
 ```
+
+Delete `node_modules` again before **Load unpacked** on the same folder – Chrome refuses folders with names starting with `_`, and some test packages have them.
 
 - `tests/fixtures/details.html` and `tests/fixtures/results.html` mirror avto.net's markup and load the content scripts with a stubbed `chrome` API. Open them in a browser started with `--allow-file-access-from-files` to work on the UI without hitting avto.net.
 - `npm run build:popularity` rebuilds `popularity.json` from `carDB/slovenia_car_db_final.json`. The old `sloveniaPopularity.json` lost every model with digits in its name.
