@@ -89,7 +89,6 @@ Keep the same folder: removing the extension and loading a new folder resets you
 **If it doesn't load**
 
 - **"Manifest file is missing"**: you picked the outer folder. Choose the one with `manifest.json` in it.
-- **"Cannot load extension with file or directory name _…"**: the folder has a `node_modules` folder from running the tests. Delete `node_modules` (`npm install` brings it back when you need it).
 - **Nothing shows on avto.net**: reload the avto.net tab after installing, and check that the switch in the popup is on.
 
 ## How scoring works
@@ -148,8 +147,6 @@ tests/                   unit tests + HTML fixtures mirroring avto.net markup
 npm install   # test-only dependency (linkedom); not part of the extension
 npm test
 ```
-
-Delete `node_modules` again before **Load unpacked** on the same folder – Chrome refuses folders with names starting with `_`, and some test packages have them.
 
 - `tests/fixtures/details.html` and `tests/fixtures/results.html` mirror avto.net's markup and load the content scripts with a stubbed `chrome` API. Open them in a browser started with `--allow-file-access-from-files` to work on the UI without hitting avto.net.
 - `npm run build:popularity` rebuilds `popularity.json` from `carDB/slovenia_car_db_final.json`. The old `sloveniaPopularity.json` lost every model with digits in its name.

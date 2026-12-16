@@ -51,11 +51,13 @@ CDS.scoring = (() => {
   ];
 
   // "ni bilo", "brez", "nikoli" ... within the two words before a phrase negate it.
-  const NEGATION = /(?:^|[\s,(/])(ni|niso|ne|nikoli|brez|nobene|noben|nima|nimajo)\s+(?:\S+\s+){0,2}$/i;
+  // Any non-letter may precede the negation: dealers write "-BREZ POŠKODB-" or "•brez praske".
+  const NEGATION = /(?:^|[^\p{L}])(ni|niso|ne|nikoli|brez|nobene|noben|nima|nimajo)\s+(?:\S+\s+){0,2}$/iu;
 
   // Dealer advertising for their own services ("kleparsko ličarske storitve", "popravilo poškodb",
-  // "zavarovanje vozil") says nothing about this car, so warnings are not taken from such lines.
-  const BOILERPLATE = /nudimo|ponujamo|storitv|servisiranje vozil|kleparsk|ličarsk|licarsk|vulkanizer|popravil\p{L}* (vozil|poškodb|karambol)|odprav\p{L}* poškodb|zavarovanj|kasko|leasing|lizing|kredit|odkup|menjava staro|financiranj/iu;
+  // "zavarovanje vozil", "za vas opravimo cenitev poškodovanega vozila") says nothing about this car,
+  // so warnings are not taken from such lines.
+  const BOILERPLATE = /nudimo|ponujamo|opravimo|uredimo|poskrbimo|za vas\b|cenitv|storitv|servisiranje vozil|kleparsk|ličarsk|licarsk|vulkanizer|popravil\p{L}* (vozil|poškodb|karambol)|odprav\p{L}* poškodb|zavarovanj|kasko|leasing|lizing|kredit|odkup|menjava staro|financiranj/iu;
 
   // Every occurrence of a rule in the text, with the line it came from (the quote) and whether it is negated.
   // Matches must start a word: "toča" (hail) must not fire inside "istočasno".
@@ -74,7 +76,9 @@ CDS.scoring = (() => {
         // "nepoškodovan" / "nekarambolirano" written as one word: a "ne" prefix negates.
         const prefixNe = /(?:^|[^\p{L}])ne$/iu.test(before);
         if (/\p{L}$/u.test(before) && !prefixNe) continue;
-        const negated = prefixNe || NEGATION.test(before);
+        // "Rje nima." / "poškodb ni": the negation can also follow the word.
+        const after = line.slice(m.index + m[0].length, m.index + m[0].length + 12);
+        const negated = prefixNe || NEGATION.test(before) || /^[\s,]*(nima|nimajo|ni)(?!\p{L})/iu.test(after);
         const quote = line.length > 110 ? `…${line.slice(Math.max(0, m.index - 40), m.index + 70).trim()}…` : line;
         out.push({ match: m[0], quote, negated });
       }
@@ -84,6 +88,10 @@ CDS.scoring = (() => {
 
   function categoryScorePrice(car, market, out) {
     if (!car.price) { out.notes.push({ kind: 'warn', text: 'Price missing.' }); return 50; }
+    if ((!market || market.estimate === null) && car.condition === 'new') {
+      out.notes.push({ kind: 'info', text: 'New car – used-car prices don’t apply. Compare this offer with other dealers selling the same model new.' });
+      return 65;
+    }
     if (!market || market.estimate === null) {
       out.notes.push({ kind: 'info', text: 'No market reference for this model yet – browse its search results to teach DealScore.' });
       return 62;
@@ -107,6 +115,7 @@ CDS.scoring = (() => {
   }
 
   function categoryScoreMileage(car, out, details) {
+    if (car.condition === 'new') { out.notes.push({ kind: 'good', text: 'New car – no mileage.' }); return 95; }
     if (!car.mileage && car.mileage !== 0) { out.notes.push({ kind: 'warn', text: 'Mileage not listed.' }); return 55; }
     if (!car.year) return 65;
     const age = Math.max(CURRENT_YEAR - car.year + (car.month ? (12 - car.month) / 12 : 0.5) - 0.5, 0.5);
@@ -136,7 +145,8 @@ CDS.scoring = (() => {
 
   function categoryScoreHistory(car, out) {
     let s;
-    if (car.owners === 1) { s = 98; out.notes.push({ kind: 'good', text: 'One owner.' }); }
+    if (car.condition === 'new') { s = 95; out.notes.push({ kind: 'good', text: 'New car – no previous owners.' }); }
+    else if (car.owners === 1) { s = 98; out.notes.push({ kind: 'good', text: 'One owner.' }); }
     else if (car.owners === 2) { s = 84; }
     else if (car.owners === 3) { s = 68; out.notes.push({ kind: 'info', text: '3 previous owners.' }); }
     else if (car.owners >= 4) { s = 48; out.notes.push({ kind: 'warn', text: `${car.owners} previous owners.` }); }
@@ -253,6 +263,9 @@ CDS.scoring = (() => {
       cap = Math.min(cap, 82);
       per.reliability.notes.push({ kind: 'info', text: 'Score limited to 82 until the seller proves the known issue was fixed.' });
     }
+
+    // A new car with nothing to compare its price to can be a good buy, but not a proven great deal.
+    if (car.condition === 'new' && market.estimate === null) cap = Math.min(cap, 80);
 
     const totalW = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
     let score = CATEGORIES.reduce((sum, c) => sum + per[c.id].score * (weights[c.id] || 0), 0) / totalW;

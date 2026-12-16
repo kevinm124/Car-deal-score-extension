@@ -51,7 +51,14 @@ CDS.market = (() => {
 
   // eu: { listings: [...], total, url, countries } from the background AutoScout24 lookup.
   function estimate(car, comps = [], eu = null) {
-    const ref = fromReference(car);
+    // A new car is only comparable with other new offers; used prices and the depreciation
+    // reference would make every dealer price look far "above market".
+    if (car.condition === 'new') {
+      const nearNew = c => (c.mileage || 0) <= 1000;
+      comps = comps.filter(nearNew);
+      if (eu?.listings) eu = { ...eu, listings: eu.listings.filter(nearNew) };
+    }
+    const ref = car.condition === 'new' ? null : fromReference(car);
     const local = adjustedMedian(car, comps);
     const euM = eu?.listings?.length ? adjustedMedian(car, eu.listings, 1) : null;
 

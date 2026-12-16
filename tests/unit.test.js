@@ -273,3 +273,28 @@ test('engine families added in Dec 2026 match the cars they belong to', () => {
   assert.ok(ids({ make: 'RENAULT', model: 'KADJAR', variant: 'DCI 130 ENERGY', title: 'Renault Kadjar dCi 130 Energy', year: 2015, ccm: 1598 }).includes('rn-r9m'));
   assert.equal(CDS.knownIssues.match(car({ make: 'MAZDA', model: 'MAZDA5', variant: '1.8I', fuel: 'petrol', year: 2008, ccm: 1798 })).key, 'MAZDA MAZDA5');
 });
+
+test('dealer service lines and negations found on live listings (Dec 2026) are not damage', () => {
+  const flagged = description => [...CDS.scoring.evaluate(car({ description })).flags.map(f => f.text)];
+  // Jaecoo dealer: "we handle the whole appraisal of your damaged vehicle" – a service, not this car.
+  assert.deepEqual(flagged('• Za vas opravimo celoten postopek cenitve poškodovanega vozila'), []);
+  assert.deepEqual(flagged('-BREZ POŠKODB IN ZNAKOV OBRABE-'), []);
+  assert.deepEqual(flagged('-brez rje'), []);
+  assert.deepEqual(flagged('➡️Brez rje....'), []);
+  assert.deepEqual(flagged('Je bil na soncu. Rje nima. Sedež kot nov.'), []);
+  // Real problems the sellers wrote must still be caught.
+  assert.ok(flagged('vozilo je poškodovano').some(t => /accident/.test(t)));
+  assert.ok(flagged('Kot novega ga je poškodovala toča.').some(t => /accident/.test(t)));
+  assert.ok(flagged('nekaj rje v predelu sprednjega blatnika').some(t => /Rust/.test(t)));
+});
+
+test('new cars are not judged against used-car prices, owners or mileage', () => {
+  const r = CDS.scoring.evaluate(car({ condition: 'new', year: new Date().getFullYear(), mileage: 0, owners: null, price: 33000, variant: '2.0 TDI', title: 'Volkswagen Golf 2.0 TDI' }),
+    { comps: [{ id: 'a', year: 2019, mileage: 120000, price: 14000 }, { id: 'b', year: 2020, mileage: 90000, price: 16000 }] });
+  assert.equal(r.market.estimate, null, 'used comps must not price a new car');
+  const notes = r.categories.flatMap(c => c.notes.map(n => n.text)).join(' | ');
+  assert.match(notes, /New car – no previous owners/);
+  assert.doesNotMatch(notes, /owners not stated|km\/year|above the estimated market/);
+  assert.ok(r.score <= 80, 'no "Great deal" without a price comparison');
+  assert.ok(r.score >= 72, 'a clean new car is still a good buy');
+});
