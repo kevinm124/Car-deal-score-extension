@@ -93,9 +93,6 @@ CDS.knownIssues = (() => {
     tce12: { id: 'rn-h5ft', y: [2012, 2016], fuel: ['petrol'], eng: '1[.,]2 ?tce|tce ?(115|118|120|125|130)|1[.,]2 ?dig-?t|dig-?t ?115', ccm: [[1196, 1199]], sev: 3, cost: '€1,500–4,000',
       title: '1.2 TCe / DIG-T (H5Ft) oil consumption & engine failure', detail: 'Heavy oil burning can lead to a jumped chain and engine failure; revised in early 2016.',
       check: 'Ask how much oil it uses and whether the Renault repair (pistons/software) was done. Avoid if oil warning light history.' },
-    tce12late: { id: 'rn-h5ft-late', y: [2017, 2019], fuel: ['petrol'], eng: '1[.,]2 ?tce|tce ?(115|118|120|125|130)|1[.,]2 ?dig-?t|dig-?t ?115', ccm: [[1196, 1199]], sev: 2, cost: '€500–3,000',
-      title: '1.2 TCe / DIG-T (revised 2016) – check oil consumption', detail: 'Burns far less oil after the 2016 revision, but the level still needs watching.',
-      check: 'Ask how often oil is topped up.' },
     tce13good: { id: 'rn-h5ht-good', positive: true, y: [2018, 2030], fuel: ['petrol', 'hybrid', 'lpg'], eng: '1[.,]3 ?tce|tce ?(140|150|160)', ccm: [[1330, 1333]],
       title: '1.3 TCe (2018+) is much more reliable than the old 1.2 TCe' },
     dci15old: { id: 'rn-k9k-old', y: [2001, 2008], fuel: ['diesel'], eng: '1[.,]5 ?dci', ccm: [[1460, 1462]], sev: 3, cost: '€1,500–3,000',
@@ -436,7 +433,7 @@ CDS.knownIssues = (() => {
     'psa-puretech-chain': [PSA.puretechLate, PSA.puretechChainName],
     'psa-bluehdi': [PSA.dv5chain, PSA.dv5chainGood],
     'psa-thp': [PSA.thpLate],
-    'rn-h5ft': [RN.tce12late, RN.tce13good],
+    'rn-h5ft': [RN.tce13good],
     'ford-10eb': [FORD.ecoboost1coolant, FORD.ecoboost1chain],
     'bmw-n47': [BMW.n47late],
     'vag-dq200': [VAG.dq200gen2]
@@ -1443,7 +1440,6 @@ CDS.knownIssues = (() => {
     'rn-f9q': ['SUZUKI', 'VOLVO'],
     'rn-m9r': ['OPEL'],
     'rn-h5ft': ['MERCEDES BENZ'],
-    'rn-h5ft-late': ['MERCEDES BENZ'],
     'rn-h5ht-good': ['MERCEDES BENZ'],
     'fiat-13mj': ['FIAT', 'ALFA ROMEO', 'LANCIA', 'SUZUKI', 'JEEP'],
     'opel-19cdti': ['FIAT', 'ALFA ROMEO', 'LANCIA', 'SAAB', 'SUZUKI'],
@@ -1554,6 +1550,9 @@ CDS.knownIssues = (() => {
 
   // car: { make, model, variant, title, year, fuel, gearbox, ccm }
   function match(car) {
+    // A new car's listing has no first-registration year: it is this year's car, so old
+    // engine generations are ruled out instead of shown as "possible".
+    if (!car.year && (car.condition === 'new' || car.condition === 'demo')) car = { ...car, year: CDS.util.CURRENT_YEAR };
     const keys = CDS.data.candidateKeys(car.make, car.model, car.variant);
     let key = null, list = null;
     for (const k of keys) { list = resolve(k); if (list) { key = k; break; } }

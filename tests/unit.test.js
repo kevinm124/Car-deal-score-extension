@@ -341,7 +341,11 @@ test('engines revised mid-production get the issues of their own years (Dec 2026
   assert.ok(ids({ make: 'VOLKSWAGEN', model: 'GOLF', variant: '1.4 TSI DSG', title: 'Golf 1.4 TSI DSG', year: 2011, fuel: 'petrol', gearbox: 'dsg', ccm: 1390 }).includes('vag-dq200'));
   const tce = year => ({ make: 'RENAULT', model: 'CLIO', variant: '1.2 TCe 120', title: 'Renault Clio 1.2 TCe 120', year, fuel: 'petrol', ccm: 1197 });
   assert.ok(ids(tce(2014)).includes('rn-h5ft'));
-  assert.ok(ids(tce(2018)).includes('rn-h5ft-late') && !ids(tce(2018)).includes('rn-h5ft'));
+  assert.ok(!ids(tce(2018)).some(id => /h5ft/.test(id)), 'no 1.2 TCe issue after the 2016 revision');
+  // A new car has no registration year in the listing: it must not get old engines' issues.
+  const newClio = { make: 'RENAULT', model: 'CLIO', variant: 'TCe 115 TECHNO', title: 'Renault Clio TCe 115 TECHNO', year: null, condition: 'new', fuel: 'petrol' };
+  assert.ok(!ids(newClio).some(id => /h5ft/.test(id)), 'new Clio TCe 115 is not the 2012–2016 engine');
+  assert.ok(ids({ ...newClio, condition: 'used' }).includes('rn-h5ft'), 'a used car without a year still gets "possible"');
   assert.ok(pos({ make: 'RENAULT', model: 'CAPTUR', variant: '1.3 TCe 140', title: 'Renault Captur 1.3 TCe 140', year: 2021, fuel: 'petrol', ccm: 1332 }).some(p => /1\.3 TCe/.test(p)));
   const k9k = year => ({ make: 'RENAULT', model: 'CLIO', variant: '1.5 dCi', title: 'Renault Clio 1.5 dCi', year, fuel: 'diesel', ccm: 1461 });
   assert.ok(ids(k9k(2005)).includes('rn-k9k-old'));
