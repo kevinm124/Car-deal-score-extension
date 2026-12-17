@@ -24,7 +24,7 @@ test('known issues are matched by engine, year and gearbox', () => {
   assert.ok(puretech.items.some(i => i.id === 'psa-puretech' && i.status === 'likely'));
   assert.ok(!puretech.items.some(i => i.id === 'psa-dv6'), 'diesel issue must not match a petrol car');
 
-  const n47 = CDS.knownIssues.match(car({ make: 'BMW', model: '3', variant: '320D', title: 'BMW serija 3: 320d', year: 2012, ccm: 1995 }));
+  const n47 = CDS.knownIssues.match(car({ make: 'BMW', model: '3', variant: '320D', title: 'BMW serija 3: 320d', year: 2010, ccm: 1995 }));
   assert.ok(n47.items.some(i => i.id === 'bmw-n47' && i.status === 'likely'));
 
   const newBmw = CDS.knownIssues.match(car({ make: 'BMW', model: '3', variant: '320D', year: 2019, ccm: 1995 }));
@@ -34,7 +34,8 @@ test('known issues are matched by engine, year and gearbox', () => {
   assert.ok(!golfManual.items.some(i => i.id === 'vag-dq200'), 'no DSG issue on a manual');
 
   const golfDsg = CDS.knownIssues.match(car({ gearbox: 'dsg', ccm: 1598, variant: '1.6 TDI DSG', title: 'Golf 1.6 TDI DSG', year: 2015 }));
-  assert.ok(golfDsg.items.some(i => i.id === 'vag-dq200'));
+  assert.ok(golfDsg.items.some(i => i.id === 'vag-dq200-gen2'), '2015 has the revised DQ200');
+  assert.ok(!golfDsg.items.some(i => i.id === 'vag-dq200'));
 });
 
 test('unknown engine data yields "possible" rather than "likely"', () => {
@@ -189,7 +190,7 @@ test('number formatting uses Slovene grouping', () => {
 test('an engine size in the title rules out issues for other engines', () => {
   const r = CDS.knownIssues.match({ make: 'PEUGEOT', model: '308', variant: '1.6 THP', title: 'Peugeot 308 1.6 THP', year: 2015, fuel: 'petrol' });
   assert.ok(!r.items.some(i => i.id === 'psa-puretech'), 'a 1.6 THP is not a 1.2 PureTech');
-  assert.ok(r.items.some(i => i.id === 'psa-thp'));
+  assert.ok(r.items.some(i => i.id === 'psa-thp-late'), '2015 THP is the revised engine');
 });
 
 test('damage words only match whole words and ignore dealer boilerplate', () => {
@@ -297,4 +298,52 @@ test('new cars are not judged against used-car prices, owners or mileage', () =>
   assert.doesNotMatch(notes, /owners not stated|km\/year|above the estimated market/);
   assert.ok(r.score <= 80, 'no "Great deal" without a price comparison');
   assert.ok(r.score >= 72, 'a clean new car is still a good buy');
+});
+
+test('engines revised mid-production get the issues of their own years (Dec 2026 research)', () => {
+  const ids = c => (CDS.knownIssues.match(c)?.items || []).map(i => i.id);
+  const pos = c => CDS.knownIssues.match(c)?.positives || [];
+  const pt = over => ({ make: 'PEUGEOT', model: '208', variant: '1.2 PureTech 100', title: 'Peugeot 208 1.2 PureTech 100', fuel: 'petrol', ccm: 1199, ...over });
+
+  // 1.2 PureTech: wet belt to 2022; non-hybrids kept the belt after 2023; only Gen 3 hybrids have a chain.
+  assert.ok(ids(pt({ year: 2019 })).includes('psa-puretech'));
+  assert.ok(ids(pt({ year: 2024 })).includes('psa-puretech-late'), 'non-hybrid 2024 still has the belt');
+  assert.ok(!pos(pt({ year: 2024 })).some(p => /chain/.test(p)), 'no chain praise for a non-hybrid');
+  const hybrid = pt({ year: 2024, fuel: 'hybrid', variant: 'Hybrid 136 e-DCS6', title: 'Peugeot 208 Hybrid 136 e-DCS6' });
+  assert.ok(!ids(hybrid).some(id => /puretech/.test(id)), 'Gen 3 hybrid has no belt issue');
+  assert.ok(pos(hybrid).some(p => /timing chain/.test(p)));
+  const hybridAsPetrol = pt({ year: 2024, variant: 'Hybrid 136', title: 'Peugeot 2008 Hybrid 136' });
+  assert.ok(!ids(hybridAsPetrol).some(id => /puretech/.test(id)) && pos(hybridAsPetrol).some(p => /timing chain/.test(p)), 'hybrid named in the title, fuel listed as petrol');
+  // Opel Corsa narrows PureTech to 2019+: the 2023+ companions still apply.
+  assert.ok(ids({ make: 'OPEL', model: 'CORSA', variant: '1.2 Turbo', title: 'Opel Corsa 1.2 Turbo', year: 2024, fuel: 'petrol', ccm: 1199 }).includes('psa-puretech-late'));
+  assert.ok(!ids({ make: 'OPEL', model: 'CORSA', variant: '1.2 Turbo', title: 'Opel Corsa 1.2 Turbo', year: 2023, fuel: 'petrol', ccm: 1199 }).includes('psa-puretech'));
+
+  // 1.5 BlueHDi: 7 mm camshaft chain until January 2023, reinforced 8 mm chain after.
+  const dv5 = year => ({ make: 'PEUGEOT', model: '308', variant: '1.5 BlueHDi 130', title: 'Peugeot 308 1.5 BlueHDi 130', year, fuel: 'diesel', ccm: 1499 });
+  assert.ok(ids(dv5(2019)).includes('psa-dv5-chain'));
+  assert.ok(ids(dv5(2019)).includes('psa-bluehdi'), 'AdBlue issue too');
+  assert.ok(!ids(dv5(2024)).includes('psa-dv5-chain'));
+  assert.ok(pos(dv5(2024)).some(p => /8 mm/.test(p)));
+  assert.ok(!ids({ ...dv5(2015), variant: '1.6 BlueHDi 120', title: 'Peugeot 308 1.6 BlueHDi 120', ccm: 1560 }).includes('psa-dv5-chain'), '1.6 BlueHDi has no DV5 chain');
+  assert.ok(ids({ make: 'OPEL', model: 'ASTRA', variant: '1.5 D', title: 'Opel Astra 1.5 D', year: 2021, fuel: 'diesel', ccm: 1499 }).includes('psa-dv5-chain'), 'Opel 1.5 D is the same engine');
+  assert.ok(ids({ make: 'FORD', model: 'FOCUS', variant: '1.5 EcoBlue', title: 'Ford Focus 1.5 EcoBlue', year: 2020, fuel: 'diesel', ccm: 1499 }).includes('psa-dv5-chain'));
+
+  // Ford 1.0 EcoBoost: coolant hoses on early cars, wet belt to 2018/19, chain after.
+  const eb = year => ({ make: 'FORD', model: 'FIESTA', variant: '1.0 EcoBoost', title: 'Ford Fiesta 1.0 EcoBoost', year, fuel: 'petrol', ccm: 999 });
+  assert.ok(ids(eb(2013)).includes('ford-10eb-coolant') && ids(eb(2013)).includes('ford-10eb'));
+  assert.ok(ids(eb(2017)).includes('ford-10eb') && !ids(eb(2017)).includes('ford-10eb-coolant'));
+  assert.ok(!ids(eb(2021)).includes('ford-10eb') && pos(eb(2021)).some(p => /chain/.test(p)));
+
+  // BMW N47 revised in 2011, DQ200 revised 2012/13, 1.2 TCe revised 2016, early K9K bearings.
+  const n47 = year => ({ make: 'BMW', model: '3', variant: '320d', title: 'BMW serija 3: 320d', year, fuel: 'diesel', ccm: 1995 });
+  assert.equal(CDS.knownIssues.match(n47(2009)).items.find(i => /n47/.test(i.id)).sev, 3);
+  assert.equal(CDS.knownIssues.match(n47(2013)).items.find(i => /n47/.test(i.id)).id, 'bmw-n47-late');
+  assert.ok(ids({ make: 'VOLKSWAGEN', model: 'GOLF', variant: '1.4 TSI DSG', title: 'Golf 1.4 TSI DSG', year: 2011, fuel: 'petrol', gearbox: 'dsg', ccm: 1390 }).includes('vag-dq200'));
+  const tce = year => ({ make: 'RENAULT', model: 'CLIO', variant: '1.2 TCe 120', title: 'Renault Clio 1.2 TCe 120', year, fuel: 'petrol', ccm: 1197 });
+  assert.ok(ids(tce(2014)).includes('rn-h5ft'));
+  assert.ok(ids(tce(2018)).includes('rn-h5ft-late') && !ids(tce(2018)).includes('rn-h5ft'));
+  assert.ok(pos({ make: 'RENAULT', model: 'CAPTUR', variant: '1.3 TCe 140', title: 'Renault Captur 1.3 TCe 140', year: 2021, fuel: 'petrol', ccm: 1332 }).some(p => /1\.3 TCe/.test(p)));
+  const k9k = year => ({ make: 'RENAULT', model: 'CLIO', variant: '1.5 dCi', title: 'Renault Clio 1.5 dCi', year, fuel: 'diesel', ccm: 1461 });
+  assert.ok(ids(k9k(2005)).includes('rn-k9k-old'));
+  assert.ok(!ids(k9k(2012)).includes('rn-k9k-old') && ids(k9k(2012)).includes('rn-k9k'));
 });
