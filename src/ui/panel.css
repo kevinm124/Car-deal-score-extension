@@ -202,6 +202,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .issue p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 .issue .meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 11.5px; }
 .issue .meta b { font-weight: 600; }
+.issue .fixed { margin-top: 6px; font-size: 11.5px; color: var(--great); }
 .issue .check { margin-top: 7px; padding: 7px 9px; background: var(--surface-2); border-radius: 8px; font-size: 12px; }
 .issue .check::before { content: "Check: "; font-weight: 700; color: var(--accent); }
 .good-pill { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--great) 12%, transparent); margin-bottom: 8px; font-size: 12px; }
