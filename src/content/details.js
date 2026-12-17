@@ -33,6 +33,7 @@
       if (first && first.price !== state.car.price) state.priceChange = { diff: state.car.price - first.price, since: first.t };
     }
     state.checks = await CDS.store.checks(state.car.id);
+    await loadMyCar();
     await score();
     await CDS.store.addHistory(state.car, state.result);
     if (state.saved) await CDS.store.saveListing(state.car, state.result);
@@ -42,7 +43,20 @@
     if (!state.settings.autoOpen) minimize();
     chrome.runtime.sendMessage({ type: 'score', score: state.result.score, tone: state.result.verdict.tone }).catch(() => {});
     if (state.settings.euCompare) loadEu();
+    loadFuel();
   }
+
+  // AMZS fuel prices (cached by the background worker); only the Costs tab changes.
+  async function loadFuel() {
+    const fuel = await CDS.fuel.load(state.settings);
+    if (!fuel || !root) return;
+    state.fuel = fuel;
+    await score();
+    render();
+  }
+
+  // Settings as used for running costs: AMZS petrol/diesel prices when enabled and available.
+  const costSettings = () => CDS.fuel.apply(state.settings, state.fuel);
 
   // EU comparison from AutoScout24 arrives after the first render, then the score is refreshed.
   async function loadEu() {
@@ -64,6 +78,11 @@
     chrome.runtime.sendMessage({ type: 'score', score: state.result.score, tone: state.result.verdict.tone }).catch(() => {});
   }
 
+  async function loadMyCar() {
+    state.myCar = await CDS.store.myCar();
+    state.myCarEu = await CDS.store.myCarEu();
+  }
+
   async function score() {
     const car = { ...state.car, ...state.overrides };
     const key = CDS.data.modelKey(car.make, car.model);
@@ -71,7 +90,16 @@
     state.result = CDS.scoring.evaluate(car, { comps, eu: state.eu, profile: state.settings.profile });
     state.highlights = CDS.insights.listingHighlights(car, state.result);
     state.nego = CDS.insights.negotiation(car, state.result);
-    state.costs = CDS.insights.costs(car, state.result, state.settings);
+    const cs = costSettings();
+    state.mine = null;
+    if (CDS.mycar.complete(state.myCar)) {
+      const mine = CDS.mycar.toCar(state.myCar);
+      const myKey = CDS.data.modelKey(mine.make, mine.model);
+      const myComps = myKey ? await CDS.store.compsFor(myKey) : [];
+      state.mine = CDS.mycar.evaluate(state.myCar, { comps: myComps, eu: state.myCarEu?.data || null, settings: cs });
+    }
+    state.costs = CDS.insights.costs(car, state.result, cs, state.mine?.calib || null);
+    state.vsMine = state.mine ? CDS.mycar.compare({ price: car.price, costs: state.costs }, state.mine) : null;
     state.checklist = CDS.insights.checklist(car, state.result);
     state.message = CDS.insights.sellerMessage(car, state.result);
   }
@@ -369,6 +397,52 @@
       <div class="note info">Dealers in Slovenia must give a 1-year warranty on used cars to consumers – ask what it covers.</div>`;
   }
 
+  const price = v => (v ?? 0).toFixed(3).replace('.', ',');
+  const signed = v => (Math.round(v) === 0 ? eur(0) : `${v > 0 ? '+' : '−'}${eur(Math.abs(v))}`);
+  const factor = v => `×${v.toFixed(2).replace('.', ',')}`;
+
+  function calibText(k) {
+    const parts = [];
+    if (k.insuranceFactor) parts.push(`insurance ${factor(k.insuranceFactor)}`);
+    if (k.consumptionFactor) parts.push(`consumption ${factor(k.consumptionFactor)}`);
+    if (k.casco !== null && k.casco !== undefined) parts.push(k.casco ? 'casco on every car' : 'no casco');
+    return parts.join(', ');
+  }
+
+  // "Vs my car": yearly/monthly difference per cost line, the user's car value and the net cost of switching.
+  function vsMineSection() {
+    const v = state.vsMine, mine = state.mine;
+    if (!v) {
+      return `<div class="section-title">Vs my car</div>
+        <p class="small muted">Add <b>My car</b> in the DealScore popup to calibrate these costs to what you really pay and compare this car with yours.</p>`;
+    }
+    const tone = d => (Math.round(d) === 0 ? '' : d > 0 ? 'worse' : 'better');
+    const m = mine.market;
+    return `<div class="section-title">Vs my car · ${esc(CDS.mycar.label(state.myCar))}</div>
+      <table class="vs">
+        <thead><tr><th></th><th>This car</th><th>Mine</th><th>Per year</th><th>Per month</th></tr></thead>
+        <tbody>
+          ${v.rows.map(r => `<tr><th>${esc(r.label)}</th><td>${eur(r.listing)}</td><td>${eur(r.mine)}</td><td class="${tone(r.diff)}">${signed(r.diff)}</td><td class="${tone(r.diff)}">${signed(r.perMonth)}</td></tr>`).join('')}
+          <tr class="total"><th>Total</th><td>${eur(state.costs.total)}</td><td>${eur(mine.costs.total)}</td><td class="${tone(v.yearly)}">${signed(v.yearly)}</td><td class="${tone(v.yearly)}">${signed(v.monthly)}</td></tr>
+        </tbody>
+      </table>
+      ${mine.value ? `
+        <div class="cost-row"><span>Your car is worth about</span><b>${eur(mine.value)}</b>
+          <small>${eur(m.low)}–${eur(m.high)} · ${esc(m.confidence)} confidence · ${esc(myValueSource(m))}</small></div>
+        <div class="cost-row"><span>Net cost of switching</span><b>${eur(v.netSwitch)}</b><small>Asking price ${eur(state.car.price)} − your car's value</small></div>
+        <div class="cost-row"><span>After 1 year</span><b>${eur(v.after1)}</b><small>Net cost ${signed(v.yearly)} in yearly costs</small></div>
+        <div class="cost-row"><span>After 3 years</span><b>${eur(v.after3)}</b><small>Net cost ${signed(3 * v.yearly)} in yearly costs</small></div>`
+      : `<p class="small muted">No price data for your car yet, so the switching cost can't be worked out. Browse its search results on avto.net or check EU prices in the popup.</p>`}`;
+  }
+
+  function myValueSource(m) {
+    const parts = [];
+    if (m.comps) parts.push(`${m.comps} avto.net listing${m.comps === 1 ? '' : 's'}`);
+    if (m.eu?.count) parts.push(`${m.eu.count} EU listings`);
+    if (/reference/.test(m.source || '') || !parts.length) parts.push('reference data');
+    return parts.join(' + ');
+  }
+
   function costsTab() {
     const c = state.costs;
     const max = Math.max(...c.rows.map(r => r.value));
@@ -378,11 +452,13 @@
       <div class="section-title">Breakdown</div>
       ${c.rows.map(r => `<div class="cost-row"><span>${esc(r.label)}</span><b>${eur(r.value)}</b>
         <div class="meter"><i data-w="${r.value / max * 100}%"></i></div><small>${esc(r.hint)}</small></div>`).join('')}
+      ${c.calibrated ? `<p class="small muted">Calibrated to your car (${esc(CDS.mycar.label(state.myCar))}): ${calibText(state.mine.calib)}.</p>` : ''}
+      ${vsMineSection()}
       <div class="section-title">Assumptions</div>
       <div class="row small" style="align-items:center">
         I drive <input class="inline-input" type="number" step="1000" min="1000" data-setting="kmPerYear" value="${state.settings.kmPerYear}"> km / year
       </div>
-      <p class="small muted">Fuel prices and other assumptions can be changed in Settings. Insurance and maintenance are rough averages.</p>`;
+      <p class="small muted">Fuel: ${esc(CDS.fuel.sourceLabel(c.fuelSource))} (petrol ${price(c.prices.petrol)}, diesel ${price(c.prices.diesel)} € / l). Other assumptions can be changed in Settings. Insurance and maintenance are rough averages.</p>`;
   }
 
   // ---------- interaction ----------
@@ -479,10 +555,15 @@
 
   // Settings changed in the popup -> re-render live.
   chrome.storage.onChanged.addListener(async (changes, area) => {
-    if (area !== 'sync' || !changes.settings || !root) return;
+    if (!root) return;
+    const mineChanged = (area === 'sync' && 'myCar' in changes) || (area === 'local' && 'myCarEu' in changes);
+    if (!(area === 'sync' && changes.settings) && !mineChanged) return;
+    if (mineChanged) await loadMyCar();
     state.settings = await CDS.store.settings();
     if (!state.settings.enabled) { root.remove(); root = null; return; }
     applyTheme();
+    if (!state.settings.autoFuelPrices) state.fuel = null;
+    else if (!state.fuel) loadFuel();
     await score();
     render();
   });

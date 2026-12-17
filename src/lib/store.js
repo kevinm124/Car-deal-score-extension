@@ -1,6 +1,7 @@
 // src/lib/store.js – everything persisted in chrome.storage.
-//   sync : settings (small, follows the user across browsers)
-//   local: watchlist, learned comparables, recently viewed, checklist ticks
+//   sync : settings and "My car" (small, follows the user across browsers)
+//   local: watchlist, learned comparables, recently viewed, checklist ticks,
+//          cached EU prices for My car (fuelCache/euCache are written by the background worker)
 CDS.store = (() => {
   const DEFAULTS = {
     enabled: true,
@@ -13,10 +14,13 @@ CDS.store = (() => {
     learnPrices: true,           // remember prices seen on results pages
     euCompare: true,             // compare with EU listings on AutoScout24
     kmPerYear: 15000,
-    petrolPrice: 1.45,
-    dieselPrice: 1.50,
+    autoFuelPrices: true,        // petrol/diesel from AMZS (falls back to the prices below)
+    petrolPrice: 1.53,           // fallback: AMZS, 16. 12. 2026
+    dieselPrice: 1.68,
     lpgPrice: 0.85,
-    kwhPrice: 0.25
+    kwhPrice: 0.25,
+    phevElectricPct: 40,         // share of a plug-in hybrid's km driven on electricity
+    cascoRule: 'mycar'           // mycar: casco as on My car | age: casco for cars under 5 years
   };
 
   const COMPS_MAX = 6000;
@@ -47,7 +51,7 @@ CDS.store = (() => {
     list[car.id] = {
       id: car.id, url: car.url, title: car.title, make: car.make, model: car.model, variant: car.variant,
       year: car.year, mileage: car.mileage, owners: car.owners, fuel: car.fuel, gearbox: car.gearbox,
-      powerKw: car.powerKw, price: car.price, image: car.image, location: car.location, sellerType: car.sellerType,
+      powerKw: car.powerKw, ccm: car.ccm, consumption: car.consumption, price: car.price, image: car.image, location: car.location, sellerType: car.sellerType,
       score: result.score, verdict: result.verdict, estimate: result.market.estimate,
       categories: result.categories.map(c => ({ id: c.id, label: c.label, score: c.score })),
       issues: result.issues.filter(i => i.status === 'likely').map(i => i.title).slice(0, 5),
@@ -136,12 +140,37 @@ CDS.store = (() => {
     await set('local', { checks: all });
   }
 
-  async function exportAll() {
-    return { version: 1, exportedAt: new Date().toISOString(), settings: await settings(), watchlist: await watchlist(), history: await history() };
+  // ---- My car (sync) and its EU price lookup (local, cleared whenever My car changes)
+  async function myCar() { return (await get('sync', 'myCar')).myCar || null; }
+  async function saveMyCar(car) {
+    await set('sync', { myCar: car ? { ...car, updatedAt: Date.now() } : null });
+    await set('local', { myCarEu: null });
   }
+  async function myCarEu() { return (await get('local', 'myCarEu')).myCarEu || null; }
+  async function saveMyCarEu(data) { await set('local', { myCarEu: data ? { t: Date.now(), data } : null }); }
+
+  async function allChecks() { return (await get('local', 'checks')).checks || {}; }
+
+  async function exportAll() {
+    return {
+      version: 2, exportedAt: new Date().toISOString(),
+      settings: await settings(), myCar: await myCar(),
+      watchlist: await watchlist(), history: await history(), checks: await allChecks()
+    };
+  }
+  // Merges a backup into what's here: settings and My car are replaced, the watchlist,
+  // checklist ticks and recently viewed are merged (backup wins on the same listing).
   async function importAll(data) {
+    if (!data || typeof data !== 'object') throw new Error('not a DealScore backup');
     if (data.settings) await set('sync', { settings: { ...DEFAULTS, ...data.settings } });
+    if ('myCar' in data) await saveMyCar(data.myCar || null);
     if (data.watchlist) await set('local', { watchlist: { ...(await watchlist()), ...data.watchlist } });
+    if (data.checks) await set('local', { checks: { ...(await allChecks()), ...data.checks } });
+    if (Array.isArray(data.history)) {
+      const byId = new Map();
+      [...data.history, ...(await history())].forEach(h => { if (h?.id && !byId.has(h.id)) byId.set(h.id, h); });
+      await set('local', { history: [...byId.values()].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, HISTORY_MAX) });
+    }
   }
 
   return {
@@ -149,6 +178,6 @@ CDS.store = (() => {
     watchlist, isSaved, saveListing, removeListing, updateListing, trackPrice,
     comps, compsFor, learn, compsStats, clearComps,
     history, addHistory, clearHistory,
-    checks, setChecks, exportAll, importAll
+    checks, setChecks, allChecks, myCar, saveMyCar, myCarEu, saveMyCarEu, exportAll, importAll
   };
 })();

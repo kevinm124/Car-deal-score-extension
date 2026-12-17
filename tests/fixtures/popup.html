@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- tests/fixtures/popup.html – the real popup (src/popup/popup.html) with the stubbed chrome API,
+     for working on the popup UI in a normal tab. Serve the repo root over http and open this page. -->
+<html lang="en"><head><meta charset="utf-8"><title>DealScore popup (fixture)</title>
+<link rel="stylesheet" href="../../src/popup/popup.css"></head>
+<body>
+<script src="chrome-stub.js"></script>
+<script>
+(async () => {
+  const html = await (await fetch('../../src/popup/popup.html')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const scripts = [...doc.querySelectorAll('script[src]')].map(s => '../../src/popup/' + s.getAttribute('src'));
+  doc.querySelectorAll('script').forEach(s => s.remove());
+  document.body.insertAdjacentHTML('beforeend', doc.body.innerHTML);
+  for (const src of scripts) {
+    await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+  }
+})();
+</script>
+</body></html>

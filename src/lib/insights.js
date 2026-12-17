@@ -87,34 +87,84 @@ CDS.insights = (() => {
   }
 
   const FUEL_DEFAULT_L100 = { petrol: 7, diesel: 5.8, hybrid: 4.8, lpg: 9.5, plugin: 3, electric: 17, null: 7 };
+  // A plug-in hybrid is costed as two cars: petrol when the battery is empty, electricity otherwise.
+  const PHEV = { fuelL100: 6.5, kwh100: 18 };
+  const PREMIUM_MAKES = /BMW|AUDI|MERCEDES|PORSCHE|LAND ROVER|JAGUAR|VOLVO|LEXUS|TESLA/i;
 
-  function costs(car, result, settings) {
+  const ageOf = car => (car.year ? CURRENT_YEAR - car.year : 8);
+  const defaultConsumption = car => FUEL_DEFAULT_L100[car.fuel || 'petrol'] || 7;
+  const fmt1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+  const factorText = f => `×${f.toFixed(2).replace('.', ',')}`;
+
+  // Rough yearly premium: liability (by power) plus casco as a share of the car's value.
+  function insuranceEstimate(car, casco, value = car.price || 0) {
+    const kw = car.powerKw || 85;
+    return 230 + kw * 1.9 + (value || 0) * (casco ? 0.028 : 0.006);
+  }
+
+  // How "My car" corrects the generic formulas: the premium the user actually pays vs what the
+  // formula predicts for their car, and their real consumption vs the default for its fuel.
+  // value: what the user's car is worth (its premium depends on it when it has casco).
+  // cascoRule 'mycar' uses the user's casco choice for every listing; 'age' keeps "casco under 5 years".
+  function calibration(myCar, { value = null, cascoRule = 'mycar' } = {}) {
+    if (!myCar || !myCar.fuel) return null;
+    const casco = typeof myCar.casco === 'boolean' ? myCar.casco : null;
+    const formula = insuranceEstimate(myCar, casco ?? ageOf(myCar) < 5, value || 0);
+    const insRaw = myCar.premium > 0 ? myCar.premium / formula : null;
+    const conRaw = myCar.consumption > 0 ? myCar.consumption / defaultConsumption(myCar) : null;
+    return {
+      insuranceFactor: insRaw ? clamp(insRaw, 0.6, 1.6) : null,
+      consumptionFactor: conRaw ? clamp(conRaw, 0.7, 1.5) : null,
+      casco: cascoRule === 'age' ? null : casco,
+      raw: { insurance: insRaw, consumption: conRaw, formula }
+    };
+  }
+
+  // calib: from calibration(); null for the generic estimate.
+  function costs(car, result, settings, calib = null) {
     const kmYear = settings.kmPerYear || 15000;
     const fuel = car.fuel || 'petrol';
-    const consumption = car.consumption || FUEL_DEFAULT_L100[fuel] || 7;
-    const unitPrice = {
-      petrol: settings.petrolPrice, diesel: settings.dieselPrice, hybrid: settings.petrolPrice,
-      plugin: settings.petrolPrice * 0.6 + settings.kwhPrice * 0.4 * 5, lpg: settings.lpgPrice, electric: settings.kwhPrice
-    }[fuel] ?? settings.petrolPrice;
-    const energy = kmYear / 100 * consumption * unitPrice;
+    const cf = calib?.consumptionFactor || 1;
+    let energy, energyHint;
+    if (fuel === 'plugin') {
+      const share = clamp((settings.phevElectricPct ?? 40) / 100, 0, 1);
+      const l = PHEV.fuelL100 * cf, k = PHEV.kwh100 * cf;
+      energy = kmYear / 100 * ((1 - share) * l * settings.petrolPrice + share * k * settings.kwhPrice);
+      energyHint = `${Math.round(share * 100)}% electric at ${fmt1(k)} kWh/100 km, the rest petrol at ${fmt1(l)} l/100 km × ${CDS.util.num(kmYear)} km`;
+    } else {
+      const consumption = (car.consumption || defaultConsumption(car)) * cf;
+      const unitPrice = { petrol: settings.petrolPrice, diesel: settings.dieselPrice, hybrid: settings.petrolPrice, lpg: settings.lpgPrice, electric: settings.kwhPrice }[fuel] ?? settings.petrolPrice;
+      energy = kmYear / 100 * consumption * unitPrice;
+      energyHint = `${fmt1(consumption)} ${fuel === 'electric' ? 'kWh' : 'l'}/100 km × ${CDS.util.num(kmYear)} km`;
+    }
+    if (calib?.consumptionFactor) energyHint += ` · calibrated to your car's consumption (${factorText(cf)})`;
 
     const kw = car.powerKw || 85;
-    const premium = /BMW|AUDI|MERCEDES|PORSCHE|LAND ROVER|JAGUAR|VOLVO|LEXUS|TESLA/i.test(car.make || '');
-    const age = car.year ? CURRENT_YEAR - car.year : 8;
-    const insurance = 230 + kw * 1.9 + (car.price || 0) * (age < 5 ? 0.028 : 0.006);   // AO + partial kasko for newer cars
+    const premium = PREMIUM_MAKES.test(car.make || '');
+    const age = ageOf(car);
+    const casco = calib && calib.casco !== null && calib.casco !== undefined ? calib.casco : age < 5;
+    const insurance = insuranceEstimate(car, casco) * (calib?.insuranceFactor || 1);
+    let insuranceHint = casco ? 'Liability + casco' : 'Liability only';
+    if (calib?.insuranceFactor) insuranceHint += ` · calibrated to your car's premium (${factorText(calib.insuranceFactor)})`;
+    else if (calib && calib.casco !== null && calib.casco !== undefined) insuranceHint += ' · casco as on your car';
     const registration = 60 + kw * 0.6 + 117.5;   // reg. fees + road-use tax approximation + vignette
-    const maintenance = (premium ? 1.45 : 1) * (250 + age * 30 + Math.min((car.mileage || 0) / 1000, 300) * 1.6) + result.issues.reduce((a, i) => a + (i.status === 'likely' ? i.sev * 40 : i.sev * 15), 0);
-    const depreciation = result.market.estimate && result.market.nextYearValue ? Math.max(result.market.estimate - result.market.nextYearValue, 0) : (car.price || 0) * 0.1;
+    const maintenance = (premium ? 1.45 : 1) * (250 + age * 30 + Math.min((car.mileage || 0) / 1000, 300) * 1.6) + (result.issues || []).reduce((a, i) => a + (i.status === 'likely' ? i.sev * 40 : i.sev * 15), 0);
+    const m = result.market || {};
+    const depreciation = m.estimate && m.nextYearValue ? Math.max(m.estimate - m.nextYearValue, 0) : (car.price || 0) * 0.1;
 
     const rows = [
-      { id: 'energy', label: fuel === 'electric' ? 'Charging' : 'Fuel', value: energy, hint: `${consumption} ${fuel === 'electric' ? 'kWh' : 'l'}/100 km × ${CDS.util.num(kmYear)} km` },
-      { id: 'insurance', label: 'Insurance (est.)', value: insurance, hint: age < 5 ? 'Liability + partial casco' : 'Liability' },
+      { id: 'energy', label: fuel === 'electric' ? 'Charging' : fuel === 'plugin' ? 'Fuel + charging' : 'Fuel', value: energy, hint: energyHint },
+      { id: 'insurance', label: 'Insurance (est.)', value: insurance, hint: insuranceHint },
       { id: 'registration', label: 'Registration + vignette', value: registration, hint: 'Yearly registration, road tax, vignette' },
       { id: 'maintenance', label: 'Maintenance & repairs', value: maintenance, hint: premium ? 'Premium brand parts pricing' : 'Average for age/mileage' },
       { id: 'depreciation', label: 'Value loss', value: depreciation, hint: 'Estimated drop in value over the next year' }
     ];
     const total = rows.reduce((a, r) => a + r.value, 0);
-    return { rows, total, perMonth: total / 12, perKm: total / kmYear };
+    return {
+      rows, total, running: total - depreciation, perMonth: total / 12, perKm: total / kmYear,
+      calibrated: !!(calib && (calib.insuranceFactor || calib.consumptionFactor || (calib.casco !== null && calib.casco !== undefined))),
+      fuelSource: settings.fuelSource || { name: 'settings' }, prices: { petrol: settings.petrolPrice, diesel: settings.dieselPrice }
+    };
   }
 
   function sellerMessage(car, result) {
@@ -230,5 +280,5 @@ CDS.insights = (() => {
     return { items, equipment, equipmentCount: (car.equipment || []).length };
   }
 
-  return { checklist, negotiation, costs, sellerMessage, report, listingHighlights };
+  return { checklist, negotiation, costs, calibration, insuranceEstimate, defaultConsumption, sellerMessage, report, listingHighlights, FUEL_DEFAULT_L100, PHEV };
 })();

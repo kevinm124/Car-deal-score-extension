@@ -1,6 +1,6 @@
-// src/background.js – toolbar badge per tab, keyboard command, settings page and the
-// AutoScout24 EU-market lookup (done here so the request is not blocked by page CORS).
-importScripts('lib/util.js', 'lib/data.js', 'lib/eu.js');
+// src/background.js – toolbar badge per tab, keyboard command, settings page, the
+// AutoScout24 EU-market lookup and AMZS fuel prices (fetched here so page CORS doesn't block them).
+importScripts('lib/util.js', 'lib/data.js', 'lib/eu.js', 'lib/fuel.js');
 
 const TONE_COLORS = { great: '#16a34a', good: '#65a30d', fair: '#ca8a04', caution: '#ea580c', risky: '#dc2626' };
 const CACHE_MS = 12 * 3600 * 1000;
@@ -17,7 +17,43 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     euLookup(msg.queries).then(reply, err => reply({ error: String(err?.message || err) }));
     return true;   // async reply
   }
+  if (msg?.type === 'fuelPrices') {
+    fuelPrices().then(reply, () => reply(null));
+    return true;
+  }
 });
+
+// ---- AMZS fuel prices: cached 24 h. When the page can't be read the last good prices are
+// kept for up to a week (then null, so callers fall back to Settings), and no new attempt
+// is made for an hour so a broken page isn't fetched on every listing.
+const FUEL_RETRY_MS = 3600 * 1000;
+const FUEL_STALE_MS = 7 * 24 * 3600 * 1000;
+let fuelInflight = null;
+
+function fuelPrices() {
+  return fuelInflight || (fuelInflight = loadFuelPrices().finally(() => { fuelInflight = null; }));
+}
+
+async function loadFuelPrices() {
+  const { fuelCache } = await chrome.storage.local.get('fuelCache');
+  const now = Date.now();
+  const stale = CDS.fuel.usable(fuelCache) && now - fuelCache.t < FUEL_STALE_MS ? fuelCache : null;
+  if (CDS.fuel.fresh(fuelCache, now)) return fuelCache;
+  if (fuelCache?.failedAt && now - fuelCache.failedAt < FUEL_RETRY_MS) return stale;
+  try {
+    const res = await fetch(CDS.fuel.URL, { credentials: 'omit' });
+    if (!res.ok) throw new Error(`AMZS ${res.status}`);
+    const parsed = CDS.fuel.parseAmzs(await res.text());
+    if (!parsed) throw new Error('AMZS: Slovenia row not found');
+    const next = { t: now, ...parsed };
+    await chrome.storage.local.set({ fuelCache: next });
+    return next;
+  } catch (err) {
+    console.warn('[DealScore] fuel prices', err);
+    await chrome.storage.local.set({ fuelCache: { ...(fuelCache || {}), failedAt: now } });
+    return stale;
+  }
+}
 
 async function fetchPage(url) {
   const { euCache = {} } = await chrome.storage.local.get('euCache');

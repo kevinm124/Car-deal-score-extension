@@ -20,11 +20,12 @@ A Chrome/Edge extension that tells you whether a used car on [avto.net](https://
 | **Inspection checklist** | Tailored to fuel type, gearbox, mileage and known issues. Your ticks are saved per listing. |
 | **Ask the seller** | A ready-to-send message in Slovene with the right questions for this car, plus an English translation. |
 | **Negotiation plan** | Opening offer, target and walk-away price, with each argument priced in €, including EU prices when they're lower. |
-| **Running costs** | Yearly fuel, insurance, registration, maintenance and value loss, using your own km/year and fuel prices. |
+| **Running costs** | Yearly fuel, insurance, registration, maintenance and value loss for your km/year. Petrol and diesel prices are read daily from [AMZS](https://www.amzs.si/na-poti/cene-goriv-po-evropi) (source and date shown in the panel); LPG and electricity are yours to set. Plug-in hybrids are costed as petrol plus electricity, weighted by your share of electric driving (default 40%). |
+| **My car** | Enter the car you drive now with your real insurance premium, casco and consumption. Every listing's insurance and fuel estimate is calibrated to it (factors limited to 0.6–1.6 and 0.7–1.5), and the Costs tab shows **Vs my car**: the yearly and monthly difference per cost line, what your car is worth, and the net cost of switching after 1 and 3 years. Compare adds a 3-year total cost for each car and yours. |
 | **Results badges** | Every listing in search results, promoted ones included, gets a score badge with a hover breakdown, plus *Sort by score*, *Jump to best* and *Hide < 60*. |
 | **Watchlist & price tracking** | Save cars with ☆. DealScore records price changes each time you see them again and shows drops with sparklines. |
 | **Compare** | Up to three saved cars side by side, with the best value in each row highlighted. |
-| **Quality of life** | Dark/light/auto theme, draggable panel, minimise to a pill, `Alt+Shift+D` toggle, toolbar badge with the score, JSON backup/restore. |
+| **Quality of life** | Dark/light/auto theme, draggable panel, minimise to a pill, `Alt+Shift+D` toggle, toolbar badge with the score, JSON backup/restore (settings, My car, watchlist, checklist ticks, recently viewed). |
 
 ## Screenshots
 
@@ -126,15 +127,17 @@ src/lib/                 shared logic (also runs in Node for tests)
   util.js data.js        helpers, DB loading and make/model matching
   market.js              price estimate
   scoring.js             categories, text rules, verdicts
-  insights.js            checklist, negotiation, costs, seller message
+  insights.js            checklist, negotiation, costs (+ My car calibration), seller message
+  fuel.js                AMZS fuel-price parsing and merging into settings
+  mycar.js               My car: valuation, calibrated costs, listing comparison, 3-year cost
   parser.js              avto.net detail + results page parsing
   eu.js                  AutoScout24 search URLs + result parsing (EU comparison)
   store.js               chrome.storage (settings, watchlist, comps, history)
 src/data/knownIssues.js  curated engine/year-aware problem database
 src/content/             details.js (panel), results.js (badges)
 src/ui/                  panel.css (shadow DOM), results.css
-src/popup/               watchlist, compare, recent, settings, welcome
-src/background.js        toolbar badge, keyboard command, EU lookup + cache
+src/popup/               watchlist, compare, recent, my car, settings, welcome
+src/background.js        toolbar badge, keyboard command, EU lookup + cache, AMZS fuel prices
 issues.json              generic fallback issue list
 marketPrices.json        reference prices
 popularity.json          registered cars per model in Slovenia (built from carDB/)
@@ -148,7 +151,8 @@ npm install   # test-only dependency (linkedom); not part of the extension
 npm test
 ```
 
-- `tests/fixtures/details.html` and `tests/fixtures/results.html` mirror avto.net's markup and load the content scripts with a stubbed `chrome` API. Open them in a browser started with `--allow-file-access-from-files` to work on the UI without hitting avto.net.
+- `tests/fixtures/details.html` and `tests/fixtures/results.html` mirror avto.net's markup and load the content scripts with a stubbed `chrome` API; `tests/fixtures/popup.html` does the same for the popup. Serve the repo root (`python -m http.server`) or open them in a browser started with `--allow-file-access-from-files` to work on the UI without hitting avto.net. To start with data, set `localStorage.dealscoreSeed` (see `chrome-stub.js`) and reload.
+- `tests/fixtures/amzs.html` is a saved copy of the AMZS fuel-price page; if AMZS changes its layout, save the new page there and fix `src/lib/fuel.js` until `npm test` passes.
 - `npm run build:popularity` rebuilds `popularity.json` from `carDB/slovenia_car_db_final.json`. The old `sloveniaPopularity.json` lost every model with digits in its name.
 - To add a known problem, edit `src/data/knownIssues.js`. Filter it with `y`, `fuel`, `gear`, `eng`/`ccm` so it only matches the affected cars.
 
@@ -162,9 +166,12 @@ npm test
 
 ## Privacy
 
-Settings, watchlist, checklist ticks and learned prices are stored only in your browser (`chrome.storage`).
+Settings, My car, watchlist, checklist ticks and learned prices are stored only in your browser (`chrome.storage`). My car and settings use `chrome.storage.sync`, so they follow your browser profile if you have browser sync on.
 
-The **EU market comparison** is the one feature that makes a network request: it sends a search to autoscout24.com with the car's make, model, year range, km range, fuel, gearbox and power. Nothing about you or the listing's seller is sent. It can be switched off in Settings.
+DealScore makes two kinds of network request, and neither includes anything about you:
+
+- **EU market comparison**: a search on autoscout24.com with the car's make, model, year range, km range, fuel, gearbox and power (for a listing, or for My car when you press *Check EU prices*). It can be switched off in Settings.
+- **Fuel prices**: a plain request for the public AMZS page [Cene goriv po Evropi](https://www.amzs.si/na-poti/cene-goriv-po-evropi), at most once a day (the result is cached for 24 hours). No parameters are sent. Switch off *Fuel prices from AMZS* in Settings to use your own prices instead.
 
 ## Disclaimer
 
@@ -177,4 +184,4 @@ DealScore is an informational tool only. It does not recommend, encourage or dis
 
 Before you buy, inspect the car in person, have an independent mechanic do a pre-purchase inspection and check the vehicle's history and documents. Any decision to buy, and its consequences, is yours alone. The software is provided "as is", without warranty of any kind, and the author is not liable for any loss or damage arising from its use.
 
-DealScore is not affiliated with or endorsed by avto.net or AutoScout24.
+DealScore is not affiliated with or endorsed by avto.net, AutoScout24 or AMZS.
