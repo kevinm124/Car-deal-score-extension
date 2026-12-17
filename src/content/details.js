@@ -347,6 +347,7 @@
         ${i.sev ? `<div class="sev s${i.sev}" title="Severity ${i.sev}/3"><i></i><i></i><i></i></div>` : ''}
         ${i.detail ? `<p>${esc(i.detail)}</p>` : ''}
         <div class="meta">${i.cost ? `<span>Repair: <b>${esc(i.cost)}</b></span>` : ''}${i.y ? `<span>Affects ${i.y[0]}${i.y[1] >= CDS.util.CURRENT_YEAR ? ' onwards' : `–${i.y[1]}`}</span>` : ''}</div>
+        ${i.fixed ? `<div class="fixed">✓ ${esc(i.fixed.text)}</div>` : ''}
         ${i.check ? `<div class="check">${esc(i.check)}</div>` : ''}
       </div>`).join('');
     return `
