@@ -235,6 +235,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cost-row .meter { grid-column: 1 / -1; height: 5px; }
 .cost-row .meter i { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 .cost-row small { grid-column: 1 / -1; color: var(--faint); font-size: 11px; }
+table.vs { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 6px; }
+table.vs th, table.vs td { padding: 4px 3px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.vs th:first-child { text-align: left; font-weight: 500; white-space: normal; }
+table.vs thead th { color: var(--faint); font-size: 10.5px; font-weight: 600; }
+table.vs tr.total th, table.vs tr.total td { font-weight: 700; border-bottom: 0; }
+table.vs .worse { color: var(--caution); }
+table.vs .better { color: var(--great); }
 .inline-input { width: 74px; font: inherit; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 3px 6px; }
 
 /* ---------- message ---------- */
