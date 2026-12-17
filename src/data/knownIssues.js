@@ -18,10 +18,10 @@ CDS.knownIssues = (() => {
   // ---------- Volkswagen group ----------
   const VAG = {
     ea111chain: { id: 'vag-ea111', y: [2006, 2013], fuel: ['petrol'], eng: '1[.,][24] ?T[F]?SI|TSI ?1[.,][24]', ccm: [[1195, 1199], [1388, 1392]], sev: 3, cost: '€800–1,500',
-      title: '1.2/1.4 TSI (EA111) timing chain stretch', detail: 'Chain tensioner/chain stretch can let the chain jump teeth and wreck the engine. Twincharger 1.4 TSI also had piston failures.',
+      title: '1.2/1.4 TSI (EA111) timing chain stretch', detail: 'Chain or tensioner stretch lets the chain jump teeth, sometimes at 60–100k km. Revised tensioner from 2012; the EA211 that followed uses a belt.',
       check: 'Listen for a 2–3 second rattle on a cold start. Ask if chain and tensioner were replaced.' },
     ea888oil: { id: 'vag-ea888g2', y: [2008, 2013], fuel: ['petrol'], eng: '1[.,]8 ?T[F]?SI|2[.,]0 ?T[F]?SI', ccm: [[1795, 1800], [1982, 1986]], sev: 3, cost: '€1,500–4,000',
-      title: '1.8/2.0 TSI (EA888 Gen 2) oil consumption', detail: 'Faulty piston rings cause heavy oil burning (1 l / 1,000 km is not unusual); the early timing-chain tensioner can also fail.',
+      title: '1.8/2.0 TSI (EA888 Gen 2) oil consumption', detail: 'Piston rings with clogging drain holes burn oil (1 l / 1,000 km is not unusual), mostly on engines built before 2012/13.',
       check: 'Ask how often oil is topped up; check for blue smoke and a clean exhaust tip. Ask if pistons/rings were updated.' },
     ea888pump: { id: 'vag-ea888g3', y: [2013, 2022], fuel: ['petrol'], ccm: [[1982, 1986], [1795, 1800]], eng: '2[.,]0 ?T[F]?SI|1[.,]8 ?T[F]?SI', sev: 2, cost: '€400–800',
       title: 'EA888 Gen 3 plastic water pump / thermostat housing leak', detail: 'The plastic pump housing cracks and leaks coolant.',
@@ -44,9 +44,12 @@ CDS.knownIssues = (() => {
     ea288: { id: 'vag-ea288', y: [2013, 2024], fuel: ['diesel'], eng: '1[.,][6] ?TDI|2[.,]0 ?TDI', ccm: [[1596, 1600], [1966, 1970]], sev: 2, cost: '€500–1,500',
       title: '1.6/2.0 TDI (EA288) EGR cooler & AdBlue system', detail: 'EGR cooler and thermostat failures; on Euro 6 cars the AdBlue heater/pump and NOx sensors are common faults.',
       check: 'Scan for AdBlue/NOx fault codes; ask about EGR cooler or AdBlue repairs.' },
-    dq200: { id: 'vag-dq200', y: [2008, 2024], gear: 'dsg', ccm: [[900, 1600]], sev: 3, cost: '€1,000–2,500',
-      title: '7-speed dry DSG (DQ200) mechatronics & clutch', detail: 'The dry-clutch DSG used with small engines is known for mechatronic unit failures and clutch judder.',
-      check: 'Test pull-away and slow traffic: shudder, hesitation or flashing gear indicator = trouble. Ask about mechatronic replacement.' },
+    dq200: { id: 'vag-dq200', y: [2008, 2013], gear: 'dsg', ccm: [[900, 1600]], sev: 3, cost: '€1,000–2,500',
+      title: '7-speed dry DSG (DQ200) mechatronics & clutch – early version', detail: 'Early units (to 2012/13) often lose the mechatronic unit; VW ran a campaign for gearboxes built Oct 2008 – Nov 2014.',
+      check: 'Shudder or hesitation pulling away = trouble. Ask about mechatronic repairs.' },
+    dq200gen2: { id: 'vag-dq200-gen2', y: [2014, 2026], gear: 'dsg', ccm: [[900, 1600]], sev: 2, cost: '€800–2,000',
+      title: '7-speed dry DSG (DQ200) clutch judder – revised version', detail: 'Far fewer mechatronic failures than the early version, but the dry clutch still wears and judders in traffic.',
+      check: 'Judder pulling away on a slope means a clutch is due.' },
     dq250: { id: 'vag-dq250', y: [2004, 2024], gear: 'dsg', ccm: [[1700, 3200]], sev: 2, cost: '€250 service / €1,500+ repair',
       title: 'Wet-clutch DSG needs oil every 60,000 km', detail: 'Wet DSG (DQ250/DQ381/DQ500) is robust if the oil and filter are changed every 60k km; skipped services lead to mechatronic faults.',
       check: 'Ask for proof of DSG oil service at 60k-km intervals.' }
@@ -54,18 +57,29 @@ CDS.knownIssues = (() => {
 
   // ---------- PSA (Peugeot, Citroën, DS, Opel since 2019) ----------
   const PSA = {
-    puretech: { id: 'psa-puretech', y: [2014, 2023], fuel: ['petrol', 'hybrid'], eng: 'pure ?tech|1[.,]2 ?(e-?)?thp|1[.,]2 ?vti|1[.,]2 ?turbo|1[.,]2 ?t\\b|1[.,]2 ?(110|130|155)', ccm: [[1196, 1200]], sev: 3, cost: '€1,000–5,000',
-      title: '1.2 PureTech wet timing belt & oil consumption', detail: 'The belt runs in oil and disintegrates; debris clogs the oil pickup and can destroy the engine. High oil consumption is common. Stellantis extended the warranty on many cars.',
-      check: 'Ask when the timing belt was replaced (recommended every 60–100k km / 6 yr) and for oil consumption. Check the Stellantis warranty extension for this VIN.' },
-    thp: { id: 'psa-thp', y: [2006, 2016], fuel: ['petrol'], eng: '1[.,]6 ?(thp|vti|turbo)|thp|1[.,]4 ?vti', ccm: [[1596, 1600], [1395, 1399]], sev: 3, cost: '€1,200–3,000',
-      title: '1.4/1.6 VTi & THP (Prince) timing chain and carbon build-up', detail: 'Shared with MINI/BMW: timing chain stretch, oil consumption, carbon on intake valves, high-pressure fuel pump failure (THP).',
+    puretech: { id: 'psa-puretech', y: [2013, 2022], fuel: ['petrol', 'hybrid'], eng: 'pure ?tech|1[.,]2 ?(e-?)?thp|1[.,]2 ?vti|1[.,]2 ?turbo|1[.,]2 ?t\\b|1[.,]2 ?(110|130|155)', ccm: [[1196, 1200]], sev: 3, cost: '€1,000–5,000',
+      title: '1.2 PureTech wet timing belt & oil consumption', detail: 'The oil-bathed belt breaks up and debris can starve the engine of oil. Belt interval is 100k km / 6 years; Stellantis extended the warranty to 10 years / 175k km.',
+      check: 'Ask for the belt invoice (every 100k km / 6 yr) and how much oil it uses.' },
+    puretechLate: { id: 'psa-puretech-late', y: [2023, 2030], fuel: ['petrol'], notEng: 'hybrid|mhev|e-?dcs', eng: 'pure ?tech|1[.,]2 ?turbo|1[.,]2 ?t\\b|1[.,]2 ?(100|110|130)', ccm: [[1196, 1200]], sev: 2, cost: '€800–2,000',
+      title: '1.2 PureTech (non-hybrid) still uses the wet timing belt', detail: 'Only the hybrids switched to a chain – non-hybrid 100/130 engines kept the revised wet belt.',
+      check: 'Have a dealer confirm belt or chain by VIN; keep to the belt interval.' },
+    thp: { id: 'psa-thp', y: [2006, 2011], fuel: ['petrol'], eng: '1[.,]6 ?(thp|vti|turbo)|thp|1[.,]4 ?vti', ccm: [[1596, 1600], [1395, 1399]], sev: 3, cost: '€1,200–3,000',
+      title: '1.4/1.6 VTi & THP (Prince) timing chain and carbon build-up', detail: 'Timing chain and tensioner failures (mostly before Nov 2011), oil use, carbon on the intake valves and fuel-pump faults.',
       check: 'Cold-start rattle, misfires at idle, oil consumption. Ask for chain replacement invoice.' },
+    thpLate: { id: 'psa-thp-late', y: [2012, 2016], fuel: ['petrol'], eng: '1[.,]6 ?(thp|vti|turbo)|thp|1[.,]4 ?vti', ccm: [[1596, 1600], [1395, 1399]], sev: 2, cost: '€500–1,500',
+      title: '1.6 THP/VTi (revised) carbon build-up and chain wear', detail: 'Revised engines rarely break chains, but carbon build-up and oil use remain.',
+      check: 'Rough idle when cold, oil use; ask for short oil-change intervals.' },
     hdi16: { id: 'psa-dv6', y: [2004, 2016], fuel: ['diesel'], eng: '1[.,]6 ?(e-?)?hdi|1[.,]6 ?tdci|1[.,]6 ?d\\b', ccm: [[1556, 1562]], sev: 2, cost: '€500–1,800',
       title: '1.6 HDi/TDCi (DV6) injector seals & turbo oil feed', detail: 'Leaking injector copper washers coat the engine in carbon ("black death"); a blocked oil-feed filter kills turbos. Older cars need DPF additive (Eolys).',
       check: 'Look for black tar around injectors, ticking at idle, blue smoke. Ask if the turbo oil feed filter was removed when the turbo was changed.' },
-    bluehdi: { id: 'psa-bluehdi', y: [2015, 2024], fuel: ['diesel'], eng: 'blue ?hdi|1[.,]5 ?hdi|1[.,]5 ?d\\b|1[.,]5 ?diesel', ccm: [[1497, 1500], [1556, 1562], [1995, 1999]], sev: 2, cost: '€800–1,800',
-      title: 'BlueHDi AdBlue tank/pump failure', detail: 'The AdBlue tank & pump unit fails (often with an "engine start prevented in X km" warning). 1.5 BlueHDi also has timing-belt wear issues.',
+    bluehdi: { id: 'psa-bluehdi', y: [2014, 2024], fuel: ['diesel'], eng: 'blue ?hdi|1[.,]5 ?hdi|1[.,]5 ?d\\b|1[.,]5 ?diesel', ccm: [[1497, 1500], [1556, 1562], [1995, 1999]], sev: 2, cost: '€800–1,800',
+      title: 'BlueHDi AdBlue tank/pump failure', detail: 'AdBlue crystallises and kills the pump built into the tank, so the whole tank is replaced.',
       check: 'Check for AdBlue warnings on the dash; ask if the AdBlue tank was replaced under warranty.' },
+    dv5chain: { id: 'psa-dv5-chain', y: [2017, 2023], fuel: ['diesel'], eng: '1[.,]5 ?(blue ?)?hdi|1[.,]5 ?d\\b|1[.,]5 ?diesel|1[.,]5 ?(tdci ?)?eco ?blue|blue ?hdi ?130', ccm: [[1497, 1500]], sev: 2, cost: '€1,000–2,500',
+      title: '1.5 BlueHDi (DV5) 7 mm camshaft chain stretch', detail: 'The thin 7 mm chain between the camshafts stretches and can snap. Engines from January 2023 have a stronger 8 mm chain, and older ones can be upgraded.',
+      check: 'Listen for rattle on a cold start; ask if the 8 mm kit was fitted.' },
+    dv5chainGood: { id: 'psa-dv5-8mm', positive: true, y: [2024, 2030], fuel: ['diesel'], eng: '1[.,]5 ?(blue ?)?hdi|1[.,]5 ?d\\b|1[.,]5 ?diesel|blue ?hdi ?130', ccm: [[1497, 1500]],
+      title: '1.5 BlueHDi from 2023 has the stronger 8 mm camshaft chain' },
     robot: { id: 'psa-etg', y: [2009, 2017], gear: 'auto', hint: 'etg|egs|bmp6|2-?tronic|cmp', sev: 2, cost: '€600–1,500',
       title: 'Robotised manual gearbox (ETG/EGS/BMP6) jerks and actuator faults', detail: 'Single-clutch robotised boxes are slow and jerky; clutch actuators and wear are common. (The later EAT6/EAT8 torque converters are much better.)',
       check: 'Drive in town traffic: long pauses between gears or a "gearbox fault" message are bad signs.' },
@@ -76,13 +90,18 @@ CDS.knownIssues = (() => {
 
   // ---------- Renault / Dacia / Nissan ----------
   const RN = {
-    tce12: { id: 'rn-h5ft', y: [2012, 2019], fuel: ['petrol'], eng: '1[.,]2 ?tce|tce ?(115|118|120|125|130)|1[.,]2 ?dig-?t|dig-?t ?115', ccm: [[1196, 1199]], sev: 3, cost: '€1,500–4,000',
-      title: '1.2 TCe / DIG-T (H5Ft) oil consumption & engine failure', detail: 'Heavy oil burning that can lead to timing-chain jump and engine failure. Renault updated software and pistons in many cars.',
+    tce12: { id: 'rn-h5ft', y: [2012, 2016], fuel: ['petrol'], eng: '1[.,]2 ?tce|tce ?(115|118|120|125|130)|1[.,]2 ?dig-?t|dig-?t ?115', ccm: [[1196, 1199]], sev: 3, cost: '€1,500–4,000',
+      title: '1.2 TCe / DIG-T (H5Ft) oil consumption & engine failure', detail: 'Heavy oil burning can lead to a jumped chain and engine failure; revised in early 2016.',
       check: 'Ask how much oil it uses and whether the Renault repair (pistons/software) was done. Avoid if oil warning light history.' },
-    dci15old: { id: 'rn-k9k-old', y: [2001, 2010], fuel: ['diesel'], eng: '1[.,]5 ?dci', ccm: [[1460, 1462]], sev: 3, cost: '€1,500–3,000',
-      title: '1.5 dCi (K9K) crankshaft bearing failure', detail: 'Early K9K engines spin big-end bearings when oil changes are stretched; Delphi injectors also fail.',
+    tce12late: { id: 'rn-h5ft-late', y: [2017, 2019], fuel: ['petrol'], eng: '1[.,]2 ?tce|tce ?(115|118|120|125|130)|1[.,]2 ?dig-?t|dig-?t ?115', ccm: [[1196, 1199]], sev: 2, cost: '€500–3,000',
+      title: '1.2 TCe / DIG-T (revised 2016) – check oil consumption', detail: 'Burns far less oil after the 2016 revision, but the level still needs watching.',
+      check: 'Ask how often oil is topped up.' },
+    tce13good: { id: 'rn-h5ht-good', positive: true, y: [2018, 2030], fuel: ['petrol', 'hybrid', 'lpg'], eng: '1[.,]3 ?tce|tce ?(140|150|160)', ccm: [[1330, 1333]],
+      title: '1.3 TCe (2018+) is much more reliable than the old 1.2 TCe' },
+    dci15old: { id: 'rn-k9k-old', y: [2001, 2008], fuel: ['diesel'], eng: '1[.,]5 ?dci', ccm: [[1460, 1462]], sev: 3, cost: '€1,500–3,000',
+      title: '1.5 dCi (K9K) crankshaft bearing failure', detail: 'Early engines (worst 2003–2006) spin big-end bearings on long oil-change intervals; Delphi injectors also fail.',
       check: 'Listen for knocking when warm. Ask for oil changes every 15k km or less.' },
-    dci15: { id: 'rn-k9k', y: [2010, 2024], fuel: ['diesel'], eng: '1[.,]5 ?dci|blue ?dci ?(95|115)|1[.,]5 ?blue', ccm: [[1460, 1462]], sev: 2, cost: '€600–1,800',
+    dci15: { id: 'rn-k9k', y: [2009, 2026], fuel: ['diesel'], eng: '1[.,]5 ?dci|blue ?dci ?(95|115)|1[.,]5 ?blue', ccm: [[1460, 1462]], sev: 2, cost: '€600–1,800',
       title: '1.5 dCi EGR, DPF and dual-mass flywheel', detail: 'Reliable if serviced, but EGR valves, DPF and the dual-mass flywheel are common wear items.',
       check: 'Rattle at idle that stops with the clutch pressed = flywheel. Check for EGR/DPF warnings.' },
     dci16: { id: 'rn-r9m', y: [2011, 2020], fuel: ['diesel'], eng: '1[.,]6 ?dci|(energy ?)?dci ?1[36]0', ccm: [[1597, 1599]], sev: 1, cost: '€400–1,200',
@@ -107,14 +126,19 @@ CDS.knownIssues = (() => {
 
   // ---------- Ford ----------
   const FORD = {
-    ecoboost1: { id: 'ford-10eb', y: [2012, 2024], fuel: ['petrol', 'hybrid'], eng: '1[.,]0 ?eco ?boost|1[.,]0 ?ecob|ecoboost ?(100|125|140)|1[.,]0 ?t\\b', ccm: [[997, 1000]], sev: 3, cost: '€800–4,000',
-      title: '1.0 EcoBoost coolant leaks / overheating, wet belt', detail: 'Early engines (2012–2017) had coolant hose failures that overheat and crack the head; later engines use an oil-bathed belt that degrades like PureTech.',
-      check: 'Check coolant level and service history; ask if the coolant-hose recall and belt replacement were done.' },
+    ecoboost1: { id: 'ford-10eb', y: [2012, 2019], fuel: ['petrol', 'hybrid'], eng: '1[.,]0 ?eco ?boost|1[.,]0 ?ecob|ecoboost ?(100|125|140)|1[.,]0 ?t\\b', ccm: [[997, 1000]], sev: 3, cost: '€800–4,000',
+      title: '1.0 EcoBoost wet timing belt', detail: 'The belt runs in oil, breaks up and can block the oil pump pickup. Interval is 6 years; from late 2018 it was replaced by a chain.',
+      check: 'Ask for the belt invoice; on a 2018–2019 car confirm belt or chain by VIN.' },
+    ecoboost1coolant: { id: 'ford-10eb-coolant', y: [2012, 2014], fuel: ['petrol'], eng: '1[.,]0 ?eco ?boost|1[.,]0 ?ecob|ecoboost ?(100|125)|1[.,]0 ?t\\b', ccm: [[997, 1000]], sev: 3, cost: '€1,500–4,000',
+      title: '1.0 EcoBoost coolant hose failure and overheating', detail: 'Early engines could lose coolant through a hose, overheat and crack the head; Ford paid for repairs.',
+      check: 'Check the coolant level; ask if the hose fix was done.' },
+    ecoboost1chain: { id: 'ford-10eb-chain', positive: true, y: [2020, 2030], fuel: ['petrol', 'hybrid'], eng: '1[.,]0 ?eco ?boost|1[.,]0 ?ecob|ecoboost ?(100|125|140|155)|1[.,]0 ?t\\b', ccm: [[997, 1000]],
+      title: '1.0 EcoBoost from 2019 has a timing chain instead of the wet belt' },
     ecoboost16: { id: 'ford-16eb', y: [2010, 2016], fuel: ['petrol'], eng: '1[.,]6 ?eco ?boost|1[.,]6 ?scti', ccm: [[1595, 1597]], sev: 3, cost: '€1,500–4,000',
       title: '1.6 EcoBoost overheating (fire recall)', detail: 'Coolant loss could cause cylinder-head cracking and engine-bay fires; a recall installed a coolant sensor.',
       check: 'Verify the recall was performed; check for coolant loss.' },
     ecoboost15: { id: 'ford-15eb', y: [2014, 2019], fuel: ['petrol'], eng: '1[.,]5 ?eco ?boost|1[.,]5 ?ecob', ccm: [[1496, 1499]], sev: 3, cost: '€1,500–4,500',
-      title: '1.5 EcoBoost coolant leaking into the cylinders', detail: 'A cylinder-head/block design flaw lets coolant into the combustion chamber, leading to misfires, white smoke and engine replacement (Ford service bulletins for Focus, Mondeo, Kuga).',
+      title: '1.5 EcoBoost coolant leaking into the cylinders', detail: 'Coolant leaks into the cylinders (misfires, white smoke); engines built up to mid-2019 are affected.',
       check: 'Coolant level dropping with no visible leak, white exhaust smoke or misfire on a cold start. Ask for coolant top-up history.' },
     powershift: { id: 'ford-dps6', y: [2010, 2018], gear: 'auto', hint: 'powershift|pshift|dct', ccm: [[990, 1700]], sev: 3, cost: '€1,000–2,500',
       title: 'PowerShift dry dual-clutch (DPS6) shudder & TCM failure', detail: 'Notorious shudder, slipping and control-module failures on Focus/Fiesta/C-Max.',
@@ -148,9 +172,12 @@ CDS.knownIssues = (() => {
 
   // ---------- BMW / MINI ----------
   const BMW = {
-    n47: { id: 'bmw-n47', y: [2007, 2014], fuel: ['diesel'], eng: '(1|2|3|5)(16|18|20|23|25)d|x[13] ?(s|x)drive ?(18|20|23)d|n47', ccm: [[1993, 1997]], sev: 3, cost: '€2,000–4,500',
-      title: 'N47 2.0d timing chain failure', detail: 'The timing chain sits at the gearbox end; it stretches and can snap, destroying the engine. Repair requires removing the engine.',
+    n47: { id: 'bmw-n47', y: [2007, 2011], fuel: ['diesel'], eng: '(1|2|3|5)(16|18|20|23|25)d|x[13] ?(s|x)drive ?(18|20|23)d|n47', ccm: [[1993, 1997]], sev: 3, cost: '€2,000–4,500',
+      title: 'N47 2.0d timing chain failure', detail: 'The chain at the back of the engine stretches and can snap; fixing it means removing the engine. Worst 2007–2009, revised in March 2011.',
       check: 'Listen for a whine/rattle at the back of the engine at idle. Ask for a chain-replacement invoice.' },
+    n47late: { id: 'bmw-n47-late', y: [2012, 2015], fuel: ['diesel'], eng: '(1|2|3|5)(16|18|20|23|25)d|x[13] ?(s|x)drive ?(18|20|23)d|n47', ccm: [[1993, 1997]], sev: 2, cost: '€2,000–4,500',
+      title: 'N47 2.0d timing chain (revised 2011) – failures much rarer', detail: 'Failures became much rarer after the 2011 revision, but still happen.',
+      check: 'Listen for a whine at the back of the engine; ask for oil changes ≤ 15,000 km.' },
     n20: { id: 'bmw-n20', y: [2011, 2016], fuel: ['petrol'], eng: '(1|2|3|4|5)(20|25|28)i|x[1345] ?(s|x)drive ?(20|28)i|z4 ?(s|x)drive ?(20|28)i', ccm: [[1997, 1997]], sev: 3, cost: '€1,500–3,500',
       title: 'N20 2.0 petrol timing chain guide', detail: 'The plastic chain guide breaks up and the chain can fail.',
       check: 'Rattle at idle/cold start; ask for chain-guide replacement.' },
@@ -196,7 +223,7 @@ CDS.knownIssues = (() => {
   // ---------- Toyota / Lexus ----------
   const TOY = {
     ad: { id: 'toy-2ad', y: [2005, 2010], fuel: ['diesel'], eng: '2[.,][02] ?d-?4d|2[.,]2 ?d-?cat', ccm: [[1995, 1999], [2229, 2233]], sev: 3, cost: '€2,000–4,000',
-      title: '2.0/2.2 D-4D (AD) head gasket & oil consumption', detail: 'Head gasket failure and excessive oil use; Toyota extended warranty on many cars.',
+      title: '2.0/2.2 D-4D (AD) head gasket & oil consumption', detail: 'Carbon on the pistons burns oil and blows the head gasket, mostly on engines built before early 2009; Toyota covered many repairs.',
       check: 'Coolant loss, white smoke, oil consumption. Ask if the engine was repaired under the Toyota campaign.' },
     d4d14: { id: 'toy-1nd', y: [2002, 2014], fuel: ['diesel'], eng: '1[.,]4 ?d-?4d', ccm: [[1362, 1366]], sev: 2, cost: '€400–1,500',
       title: '1.4 D-4D oil consumption & injectors', detail: 'Can burn oil and injector faults occur at high mileage.',
@@ -215,7 +242,7 @@ CDS.knownIssues = (() => {
   // ---------- Hyundai / Kia ----------
   const HK = {
     gdi16: { id: 'hk-gdi16', y: [2011, 2018], fuel: ['petrol'], eng: '1[.,]6 ?gdi', ccm: [[1590, 1592]], sev: 3, cost: '€1,500–4,000',
-      title: '1.6 GDI (Gamma) oil consumption & piston knock', detail: 'Direct-injection 1.6 can burn oil, build carbon and in some cases fail bearings.',
+      title: '1.6 GDI (Gamma) oil consumption & connecting-rod bearings', detail: 'Can burn oil and build carbon; worn connecting-rod bearings can destroy the engine.',
       check: 'Knock/tick when warm, oil consumption, check-engine light.' },
     crdi: { id: 'hk-crdi', y: [2010, 2019], fuel: ['diesel'], eng: '1[.,][67] ?crdi', ccm: [[1580, 1600], [1683, 1690]], sev: 2, cost: '€600–1,800',
       title: '1.6/1.7 CRDi dual-mass flywheel & DPF', detail: 'Flywheel and clutch wear early; DPF clogs with short trips.',
@@ -231,7 +258,7 @@ CDS.knownIssues = (() => {
   // ---------- Mazda ----------
   const MAZ = {
     d22: { id: 'mazda-22d', y: [2008, 2018], fuel: ['diesel'], eng: '2[.,]2 ?(d|cd|skyactiv-?d|mzr)|cd ?(150|175|185)|skyactiv-?d', ccm: [[2182, 2192]], sev: 3, cost: '€1,500–5,000',
-      title: '2.2 diesel oil dilution, injector seals & timing chain', detail: 'Fuel dilutes the oil during DPF regeneration (oil level rises), injector seals leak and the chain stretches – can lead to engine failure.',
+      title: '2.2 diesel oil dilution, injector seals & timing chain', detail: 'Fuel dilutes the oil during DPF regeneration, injector seals leak and the chain stretches.',
       check: 'Check if oil level is ABOVE max; ask for frequent oil changes and Mazda software update.' },
     rust: { id: 'mazda-rust', y: [2003, 2013], sev: 2, cost: '€300–1,500',
       title: 'Rear wheel-arch and sill rust', detail: 'Older Mazda 3/6 rust badly around the rear arches.',
@@ -280,8 +307,8 @@ CDS.knownIssues = (() => {
       check: 'Pull-away and parking manoeuvres.' }
   });
   Object.assign(TOY, {
-    bmwDiesel: { id: 'toy-n47', y: [2014, 2019], fuel: ['diesel'], eng: '1[.,]6 ?d-?4d|2[.,]0 ?d-?4d', ccm: [[1597, 1599], [1993, 1997]], sev: 3, cost: '€2,000–4,000',
-      title: '1.6/2.0 D-4D (BMW N47) timing chain', detail: 'Toyota used BMW’s N47 diesel in Auris, Avensis and Verso from 2014 – it shares the rear-mounted timing-chain weakness.',
+    bmwDiesel: { id: 'toy-n47', y: [2014, 2019], fuel: ['diesel'], eng: '1[.,]6 ?d-?4d|2[.,]0 ?d-?4d', ccm: [[1597, 1599], [1993, 1997]], sev: 2, cost: '€2,000–4,000',
+      title: '1.6/2.0 D-4D (BMW N47) timing chain', detail: 'Toyota used BMW’s revised N47; failures are rarer, but the chain still sits at the back of the engine.',
       check: 'Whine/rattle from the back of the engine; ask for chain invoices.' },
     kd30: { id: 'toy-1kd', y: [2002, 2012], fuel: ['diesel'], eng: '3[.,]0 ?d-?4d', ccm: [[2980, 2984]], sev: 3, cost: '€800–5,000',
       title: '3.0 D-4D (1KD) injector seals and piston cracking', detail: 'Leaking injector washers carbon up the engine; some 2007–2010 engines cracked pistons (Land Cruiser, Hilux).',
@@ -294,8 +321,10 @@ CDS.knownIssues = (() => {
   };
 
   Object.assign(PSA, {
-    puretechChain: { id: 'psa-puretech-chain', positive: true, y: [2024, 2030], fuel: ['petrol', 'hybrid'], eng: 'pure ?tech|1[.,]2 ?(e-?)?thp|1[.,]2 ?turbo|1[.,]2 ?t\\b|1[.,]2 ?(100|110|130|136|145|155)', ccm: [[1196, 1200]],
-      title: '1.2 PureTech from 2024 uses a timing chain instead of the wet belt – the belt problem does not apply' }
+    puretechChain: { id: 'psa-puretech-chain', positive: true, y: [2023, 2030], fuel: ['hybrid'], eng: 'pure ?tech|hybrid ?(100|110|136|145)|e-?dcs6|1[.,]2 ?turbo|1[.,]2 ?t\\b|1[.,]2 ?(100|110|136|145)', ccm: [[1196, 1200]],
+      title: '1.2 PureTech Hybrid (2023+) has a timing chain, not the wet belt' },
+    puretechChainName: { id: 'psa-puretech-chain-name', positive: true, engRequired: true, y: [2023, 2030], fuel: ['petrol'], eng: 'hybrid ?(100|110|136|145)|e-?dcs6|mhev', ccm: [[1196, 1200]],
+      title: '1.2 PureTech Hybrid (2023+) has a timing chain, not the wet belt' }
   });
   Object.assign(HK, {
     crdiR: { id: 'hk-crdi-r', y: [2009, 2020], fuel: ['diesel'], eng: '2[.,][02] ?crdi', ccm: [[1994, 1999], [2198, 2200]], sev: 2, cost: '€500–2,000',
@@ -398,6 +427,19 @@ CDS.knownIssues = (() => {
     did32: { id: 'mit-32did', y: [2000, 2007], fuel: ['diesel'], eng: '3[.,]2 ?di-?d', ccm: [[3198, 3201]], sev: 2, cost: '€800–2,500',
       title: '3.2 DI-D injectors and cylinder head', detail: 'Injector and injector-seal failures; some early engines cracked heads.',
       check: 'Smoke, rough idle, coolant loss.' }
+  };
+
+  // Engines revised part-way through production are split into year-specific entries. Model
+  // lists name the original entry; its companions are added automatically (see expand()).
+  const COMPANIONS = {
+    'psa-puretech': [PSA.puretechLate, PSA.puretechChain, PSA.puretechChainName],
+    'psa-puretech-chain': [PSA.puretechLate, PSA.puretechChainName],
+    'psa-bluehdi': [PSA.dv5chain, PSA.dv5chainGood],
+    'psa-thp': [PSA.thpLate],
+    'rn-h5ft': [RN.tce12late, RN.tce13good],
+    'ford-10eb': [FORD.ecoboost1coolant, FORD.ecoboost1chain],
+    'bmw-n47': [BMW.n47late],
+    'vag-dq200': [VAG.dq200gen2]
   };
 
   const GOOD = (text) => ({ positive: true, title: text });
@@ -516,7 +558,7 @@ CDS.knownIssues = (() => {
     'FORD FOCUS': [FORD.ecoboost1, FORD.ecoboost16, FORD.powershift, PSA.hdi16, FORD.tdci20],
     'FORD FIESTA': [FORD.ecoboost1, FORD.powershift, PSA.hdi16],
     'FORD C-MAX': [FORD.ecoboost1, FORD.ecoboost16, FORD.powershift, PSA.hdi16, FORD.tdci20],
-    'FORD KUGA': [FORD.ecoboost16, FORD.tdci20, { ...FORD.ecoboost16, id: 'ford-15eb', y: [2014, 2019], eng: '1[.,]5 ?eco ?boost', ccm: [[1497, 1499]], title: '1.5 EcoBoost coolant intrusion' },
+    'FORD KUGA': [FORD.ecoboost16, FORD.tdci20, FORD.ecoboost15,
       { id: 'kuga-phev', y: [2020, 2021], fuel: ['plugin'], sev: 2, cost: 'recall', title: 'Kuga PHEV battery recall', detail: 'Battery cells could overheat; Ford recalled and replaced battery modules.', check: 'Confirm the battery recall was completed.' }],
     'FORD MONDEO': [FORD.ecoboost16, FORD.powershift, FORD.tdci20],
     'FORD TRANSIT': [FORD.tdci20, { id: 'transit-rust', y: [2000, 2014], sev: 1, cost: '€300–1,500', title: 'Body rust and injector issues', detail: 'Rust on doors/sills; 2.2 TDCi injectors and HP pump faults.', check: 'Inspect sills, rear doors; smoke on start.' }],
@@ -1387,15 +1429,22 @@ CDS.knownIssues = (() => {
   const EXTRA_BRANDS = {
     'psa-dv6': ['FORD', 'VOLVO', 'MAZDA', 'MINI', 'SUZUKI'],
     'psa-dw10': ['FORD', 'VOLVO', 'MITSUBISHI', 'FIAT', 'LANCIA'],
-    'psa-bluehdi': ['OPEL'],
+    'psa-bluehdi': ['OPEL', 'TOYOTA', 'FIAT'],
+    'psa-dv5-chain': ['OPEL', 'TOYOTA', 'FIAT', 'FORD'],
+    'psa-dv5-8mm': ['OPEL', 'TOYOTA', 'FIAT'],
+    'psa-puretech-late': ['OPEL', 'FIAT', 'JEEP'],
+    'psa-puretech-chain-name': ['OPEL', 'FIAT', 'JEEP', 'ALFA ROMEO', 'LANCIA'],
+    'psa-thp-late': ['MINI'],
     'psa-puretech': ['OPEL', 'FIAT', 'JEEP'],
-    'psa-puretech-chain': ['OPEL', 'FIAT', 'JEEP'],
+    'psa-puretech-chain': ['OPEL', 'FIAT', 'JEEP', 'ALFA ROMEO', 'LANCIA'],
     'psa-thp': ['MINI'],
     'rn-k9k': ['MERCEDES BENZ', 'SUZUKI', 'INFINITI'],
     'rn-v6dci': ['INFINITI'],
     'rn-f9q': ['SUZUKI', 'VOLVO'],
     'rn-m9r': ['OPEL'],
     'rn-h5ft': ['MERCEDES BENZ'],
+    'rn-h5ft-late': ['MERCEDES BENZ'],
+    'rn-h5ht-good': ['MERCEDES BENZ'],
     'fiat-13mj': ['FIAT', 'ALFA ROMEO', 'LANCIA', 'SUZUKI', 'JEEP'],
     'opel-19cdti': ['FIAT', 'ALFA ROMEO', 'LANCIA', 'SAAB', 'SUZUKI'],
     'fca-mj2': ['SUZUKI'],
@@ -1405,8 +1454,12 @@ CDS.knownIssues = (() => {
     'mb-om651': ['INFINITI']
   };
   const FAMILY_ITEMS = [];
+  const FAMILY_BY_ID = new Map();
   for (const [group, brands] of FAMILY_BRANDS) {
-    for (const item of Object.values(group)) FAMILY_ITEMS.push({ item, brands: new Set([...brands, ...(EXTRA_BRANDS[item.id] || [])]) });
+    for (const item of Object.values(group)) {
+      FAMILY_ITEMS.push({ item, brands: new Set([...brands, ...(EXTRA_BRANDS[item.id] || [])]) });
+      if (item.id && !FAMILY_BY_ID.has(item.id)) FAMILY_BY_ID.set(item.id, item);
+    }
   }
 
   // Performance and body-style variants share the base model's engines and problems.
@@ -1433,7 +1486,31 @@ CDS.knownIssues = (() => {
     }
     let hops = 0;
     while (typeof v === 'string' && hops++ < 4) v = MODELS[v];
-    return Array.isArray(v) ? v : null;
+    return Array.isArray(v) ? expand(v) : null;
+  }
+
+  // Adds the year-split companions of shared entries. A model entry that narrows the years of a
+  // shared one ({ ...PSA.puretech, y: [2019, 2024] }) keeps its own years within the shared
+  // entry's range, and its start year also applies to the companions.
+  function expand(list) {
+    const out = [];
+    const ids = new Set(list.map(it => it.id));
+    for (const it of list) {
+      const base = FAMILY_BY_ID.get(it.id);
+      let item = it;
+      if (base && it !== base && it.y && base.y) {
+        const y = [Math.max(it.y[0], base.y[0]), Math.min(it.y[1], base.y[1])];
+        if (y[0] > y[1]) item = null;
+        else item = { ...it, y };
+      }
+      if (item) out.push(item);
+      for (const c of COMPANIONS[it.id] || []) {
+        if (ids.has(c.id)) continue;
+        ids.add(c.id);
+        out.push(it.y && c.y && it.y[0] > c.y[0] ? { ...c, y: [it.y[0], c.y[1]] } : c);
+      }
+    }
+    return out;
   }
 
   // 'likely' when everything the issue depends on matches the car, 'possible' when some of it
