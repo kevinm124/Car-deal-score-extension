@@ -77,6 +77,7 @@ DealScore isn't on the Chrome Web Store yet, so you load it yourself. It works i
 - Open any car listing on [avto.net](https://www.avto.net). The DealScore panel opens on the right with the score, market price, known issues, checklist and negotiation tips.
 - Search results get a score badge on every car, plus a toolbar at the bottom to sort by score.
 - Click the DealScore icon in the toolbar for your saved cars, the side-by-side comparison and settings. **Alt+Shift+D** shows or hides the panel.
+- Optional: open the **My car** tab in the popup and enter the car you drive now, with your real insurance premium, casco and consumption. From then on every listing's Costs tab is calibrated to what you actually pay and shows how the car compares with yours.
 
 **Updating**
 
@@ -118,6 +119,27 @@ Three sources are blended, each comparable adjusted to the car's year and mileag
 3. **Reference data** (`marketPrices.json`). A rough price per model on a depreciation curve. Only a weak fallback, always *low* confidence.
 
 The more comparables, the higher the confidence and the narrower the fair-price range. A price far below a well-supported estimate caps the score at 70 (possible scam or hidden damage).
+
+## How running costs work
+
+The Costs tab estimates a year of ownership at your km/year (default 15,000):
+
+| Line | How it's estimated |
+|---|---|
+| Fuel / charging | Listing's consumption (or a default for the fuel type) × km × price. Petrol 95 and diesel prices come from AMZS, read once a day; LPG and electricity are set in Settings. If AMZS can't be read, the last prices it gave are used for up to a week, then your own. |
+| Plug-in hybrid | Costed as two cars: electricity at 18 kWh/100 km for your electric share (Settings, default 40%) and petrol at 6.5 l/100 km for the rest. The official combined figure is ignored because it assumes a charged battery. |
+| Insurance | Liability by power, plus casco as a share of the car's value. Without My car, casco is assumed for cars under 5 years old. |
+| Registration + vignette | Registration fees, road-use tax by power and the yearly vignette. |
+| Maintenance & repairs | Grows with age and mileage, higher for premium brands, plus an allowance for matched known issues. |
+| Value loss | Expected drop in market value over the next year. |
+
+### My car
+
+My car is stored in `chrome.storage.sync` and used in three ways:
+
+1. **Calibration.** DealScore runs its own formulas on your car and compares them with what you entered. *Insurance factor* = your premium ÷ the formula's premium (limited to 0.6–1.6); *consumption factor* = your real consumption ÷ the default for your fuel (limited to 0.7–1.5). Both factors are applied to every listing, and the hint under each line says when a figure is calibrated. Your casco choice applies to every listing too, unless you pick *Casco on listings: Under 5 years* in Settings.
+2. **Vs my car** (panel, Costs tab). The difference per cost line per year and per month, your car's value (learned avto.net prices and reference data, plus AutoScout24 if you press *Check EU prices* in the popup), and the net cost of switching: asking price − your car's value, plus the yearly cost difference after 1 and 3 years.
+3. **Compare** (popup). A *Total cost, 3 years* row for each car: 3 years of fuel, insurance, registration and maintenance, plus the value lost between the asking price and the expected value in 3 years. The same figure for your car (its value instead of a price) is shown under the table, and each car shows the difference.
 
 ## Project layout
 
@@ -180,6 +202,7 @@ DealScore is an informational tool only. It does not recommend, encourage or dis
 - **Scores are heuristics.** The deal score, verdicts and "good deal" labels are automated estimates built from the listing text and general rules. They are not an assessment of any specific car.
 - **Prices are estimates.** Market values come from other asking prices (avto.net, AutoScout24) and reference data. They can be incomplete, out of date or wrong for a particular car.
 - **Known issues are general.** They describe problems reported for a model or engine in general. A specific car may have none of them, or may have problems that aren't listed.
+- **Running costs are rough.** Insurance, registration and maintenance come from simple formulas, and fuel prices are national averages. Calibrating with My car makes them closer to what you pay, but they are not quotes.
 - **Listing data comes from the seller.** DealScore only reads what the listing says. It can't verify mileage, damage, service history or ownership.
 
 Before you buy, inspect the car in person, have an independent mechanic do a pre-purchase inspection and check the vehicle's history and documents. Any decision to buy, and its consequences, is yours alone. The software is provided "as is", without warranty of any kind, and the author is not liable for any loss or damage arising from its use.
