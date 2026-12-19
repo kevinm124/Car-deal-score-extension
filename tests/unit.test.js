@@ -357,3 +357,15 @@ test('engines revised mid-production get the issues of their own years (Dec 2026
   assert.ok(ids(k9k(2005)).includes('rn-k9k-old'));
   assert.ok(!ids(k9k(2012)).includes('rn-k9k-old') && ids(k9k(2012)).includes('rn-k9k'));
 });
+
+test('a car under two years old shows the kilometres it actually did, not only a yearly projection', () => {
+  const now = new Date();
+  const reg = new Date(now.getFullYear(), now.getMonth() - 6, 15);
+  const c = { make: 'TOYOTA', model: 'RAV4', variant: 'Hybrid 2.5', title: 'Toyota RAV4 Hybrid 2.5', year: reg.getFullYear(), month: reg.getMonth() + 1, mileage: 21969, fuel: 'hybrid', price: 36300, condition: 'used' };
+  const r = CDS.scoring.evaluate(c);
+  const text = JSON.stringify(r);
+  assert.match(text, /21\.969 km in 6 months/);
+  assert.match(r.summary, /22k km in 6 mo/);
+  const old = CDS.scoring.evaluate({ ...c, year: now.getFullYear() - 6, month: 3, mileage: 90000 });
+  assert.doesNotMatch(JSON.stringify(old), /km in \d+ months/);
+});

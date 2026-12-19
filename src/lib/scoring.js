@@ -118,9 +118,19 @@ CDS.scoring = (() => {
     if (car.condition === 'new') { out.notes.push({ kind: 'good', text: 'New car – no mileage.' }); return 95; }
     if (!car.mileage && car.mileage !== 0) { out.notes.push({ kind: 'warn', text: 'Mileage not listed.' }); return 55; }
     if (!car.year) return 65;
-    const age = Math.max(CURRENT_YEAR - car.year + (car.month ? (12 - car.month) / 12 : 0.5) - 0.5, 0.5);
+    // Age from today's date, counting from mid-month; no month listed = mid-year. At least 3 months, so a fresh
+    // registration does not blow the yearly rate up.
+    const now = new Date();
+    const months = Math.max((now.getFullYear() - car.year) * 12 + (now.getMonth() + 1) - (car.month || 7) + (now.getDate() - 15) / 30, 3);
+    const age = months / 12;
     const kmPerYear = Math.round(car.mileage / age);
     details.kmPerYear = kmPerYear;
+    // Under two years old, the yearly figure is a projection: show what was actually driven.
+    const young = months < 24;
+    if (young) details.kmIn = { km: car.mileage, months: Math.round(months) };
+    const rate = young
+      ? `${CDS.util.num(car.mileage)} km in ${Math.round(months)} months (≈${CDS.util.num(Math.round(kmPerYear / 1000) * 1000)} km/year)`
+      : `${CDS.util.num(kmPerYear)} km/year`;
     let s = interp(kmPerYear, [[0, 90], [6000, 96], [12000, 100], [18000, 92], [25000, 74], [35000, 50], [50000, 28]]);
     if (car.mileage > 300000) s -= 22;
     else if (car.mileage > 220000) s -= 12;
@@ -134,11 +144,11 @@ CDS.scoring = (() => {
       s -= 8;
       out.notes.push({ kind: 'warn', text: 'Diesel with mostly short trips – DPF/EGR clogging risk.' });
     } else if (kmPerYear > 30000) {
-      out.notes.push({ kind: 'warn', text: `Heavy use: ${CDS.util.num(kmPerYear)} km/year.` });
+      out.notes.push({ kind: 'warn', text: `Heavy use: ${rate}.` });
     } else if (kmPerYear > 22000) {
-      out.notes.push({ kind: 'info', text: `Above-average use: ${CDS.util.num(kmPerYear)} km/year (fine if mostly motorway).` });
+      out.notes.push({ kind: 'info', text: `Above-average use: ${rate} (fine if mostly motorway).` });
     } else {
-      out.notes.push({ kind: 'good', text: `Normal usage: ${CDS.util.num(kmPerYear)} km/year.` });
+      out.notes.push({ kind: 'good', text: `Normal usage: ${rate}.` });
     }
     return clamp(s, 0, 100);
   }
@@ -302,7 +312,8 @@ CDS.scoring = (() => {
       const diff = car.price - market.estimate;
       bits.push(Math.abs(market.delta) < 0.03 ? 'at market price' : `${eur(Math.abs(diff))} ${diff < 0 ? 'below' : 'above'} market`);
     }
-    if (details.kmPerYear) bits.push(`${Math.round(details.kmPerYear / 1000)}k km/yr`);
+    if (details.kmIn) bits.push(`${Math.round(details.kmIn.km / 1000)}k km in ${details.kmIn.months} mo`);
+    else if (details.kmPerYear) bits.push(`${Math.round(details.kmPerYear / 1000)}k km/yr`);
     if (car.owners) bits.push(`${car.owners} owner${car.owners > 1 ? 's' : ''}`);
     return bits.join(' · ');
   }
