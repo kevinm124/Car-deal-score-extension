@@ -53,7 +53,7 @@
       <div class="cds-tip">
         <b>${esc(r.verdict.label)} · ${r.score}/100</b>
         ${m.estimate ? `<div>Est. market ${eur(m.estimate)} <i>(${m.confidence})</i></div>` : '<div>No market estimate yet</div>'}
-        ${r.details.kmPerYear ? `<div>${CDS.util.num(r.details.kmPerYear)} km/year</div>` : ''}
+        ${r.details.kmIn ? `<div>${CDS.util.num(r.details.kmIn.km)} km in ${r.details.kmIn.months} months</div>` : r.details.kmPerYear ? `<div>${CDS.util.num(r.details.kmPerYear)} km/year</div>` : ''}
         ${top ? `<div class="cds-warn">⚠ ${esc(top.title)}</div>` : ''}
         <div class="cds-cats">${r.categories.map(c => `<span>${esc(c.label.split(' ')[0])} <b>${c.score}</b></span>`).join('')}</div>
         <div class="cds-hint">Open the listing for the full report</div>
